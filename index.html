@@ -218,32 +218,6 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:poi
 @media (max-width:520px){ .recipe li{grid-template-columns:1fr auto} .recipe .ht{grid-column:1/-1;grid-row:2} }
 
 .btn.rest{background:#e6f4f2}
-.diary{border-top:2px dashed var(--line);padding-top:14px}
-#diaryBody .diary{border-top:none;padding-top:0}
-#diaryBody .diary h3{font-size:1.4rem}
-.diary h3{font-size:1.2rem}
-.diary p{margin:0}
-.diary .chip{font-size:.9rem;padding:3px 12px}
-.diary textarea{font-family:var(--f-quote);font-size:1.02rem;line-height:1.8;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;resize:vertical;min-height:150px;width:100%}
-.diary textarea:focus-visible{outline:3px solid var(--lantern);outline-offset:1px}
-.diary-row{align-items:center}
-.diary .diary-why{font-size:.82rem;line-height:1.5;color:var(--ink-soft);padding-left:calc(1.6em + 8px)}
-.diary .diary-for{font-size:.86rem;line-height:1.5;color:var(--leaf);padding-left:calc(1.6em + 8px)}
-.diary .diary-why b{font-weight:400;font-family:var(--f-display)}
-.diary-q{display:flex;flex-direction:column;gap:6px;padding-block:4px}
-.diary-q label{font-family:var(--f-display);font-size:1.02rem;display:flex;gap:8px;align-items:baseline}
-.diary-q .qn{flex:none;width:1.6em;height:1.6em;border:2px solid var(--ink);border-radius:50%;display:inline-grid;place-items:center;font-size:.85rem;background:var(--who)}
-.diary input{font:inherit;font-size:1rem;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;width:100%}
-.diary input:focus-visible{outline:3px solid var(--lantern);outline-offset:1px}
-.diary .diary-q textarea{min-height:84px;font-family:var(--f-body);line-height:1.6}
-.diary-reply{background:#fff8ea;border:2px dashed var(--ink);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
-.diary-reply .k{font-family:var(--f-display);font-size:.9rem;color:var(--ink-soft)}
-.diary-reply .rt{white-space:pre-wrap}
-.diary-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.diary-list li{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:#fff;display:flex;flex-direction:column;gap:4px}
-.diary-list p{margin:0}
-.diary-txt{white-space:pre-wrap;font-family:var(--f-quote)}
-.btn.music[aria-pressed="true"]{background:#fbe9c6}
 .rest-breath{display:flex;flex-direction:column;align-items:center;gap:10px;padding-block:8px}
 .rest-orb{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 40% 35%, #e6f4f2, #8cc7c2);border:3px solid var(--ink);transform:scale(.55);animation:restBreath 10s ease-in-out infinite}
 @keyframes restBreath{0%{transform:scale(.55)}40%{transform:scale(1)}100%{transform:scale(.55)}}
@@ -279,42 +253,10 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:poi
   .start-card .start-short{display:block;font-size:.85rem}
   .start-card .btn{width:100%}
 }
-/* account (login + cloud save) */
-.acc-f{display:flex;flex-direction:column;gap:4px;font-family:var(--f-display);font-size:.95rem}
-.acc-f input{font:inherit;font-family:var(--f-body);font-size:1rem;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 12px}
-.acc-f input:focus-visible{outline:3px solid var(--lantern);outline-offset:1px}
-.consent{background:var(--chip);border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:.88rem;line-height:1.5;display:flex;flex-direction:column;gap:6px}
-.consent p{margin:0}
-.consent ul{margin:0;padding-left:1.1em}
-.consent label{display:flex;gap:8px;align-items:center;font-family:var(--f-display);font-size:.98rem}
-.consent input{width:20px;height:20px;accent-color:var(--leaf)}
-.acc-msg{margin:0;min-height:1.2em;font-size:.9rem;color:#b0453a}
-.acc-msg.ok{color:var(--leaf)}
-.danger{border-top:2px dashed var(--line);padding-top:12px}
-.danger h3{font-size:1.05rem}
-
-/* top menu: inline buttons on wide screens, one "☰ 메뉴" on phones */
-.top{position:relative}
-.menu{display:contents}
-#menuBtn,.md{display:none}
-.menu-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e8806c;border:1.5px solid var(--ink);margin-left:6px;vertical-align:middle}
-.btn.due .ml::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#e8806c;border:1.5px solid var(--ink);margin-left:6px;vertical-align:middle}
-.coach{position:absolute;right:0;top:100%;margin-top:10px;z-index:16;max-width:290px;background:#fff8ea;border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
-.coach p{margin:0;font-size:.92rem;line-height:1.5}
 @media (max-width:520px){
   .brand h1{font-size:1.35rem}
-  .brand p{display:none}
   .pad{width:100%}
   .pad .talk{flex:1}
-  .hud{width:100%;flex-wrap:nowrap}
-  .lights .lab{display:none}
-  #menuBtn{display:inline-block;margin-left:auto;white-space:nowrap}
-  #openHelp{white-space:nowrap}
-  .menu{display:none;position:absolute;left:0;right:0;top:100%;margin-top:10px;z-index:15;background:var(--panel);border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);padding:10px;flex-direction:column;gap:8px}
-  .menu.open{display:flex}
-  .menu .btn{width:100%;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
-  .md{display:block;font-family:var(--f-body);font-size:.82rem;line-height:1.4;color:var(--ink-soft)}
-  .stage{height:clamp(260px,44vh,420px)}
 }
 </style>
 
@@ -329,21 +271,11 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:poi
         <span class="lab">마을 불빛</span>
         <span class="light"></span><span class="light"></span><span class="light"></span><span class="light"></span><span class="light"></span>
       </div>
-      <div class="menu" id="menu">
-        <button class="btn small" id="openObs" type="button"><span class="ml">관측소</span><span class="md">내 마음 통계와 2주마다 마음 정기검진</span></button>
-        <button class="btn small" id="openDiary" type="button"><span class="ml">일기 쓰기</span><span class="md">오늘 하루를 짧은 질문으로 돌아보기</span></button>
-        <button class="btn small" id="openJournal" type="button"><span class="ml">마음 수첩</span><span class="md">지금까지의 기록, 일기, 받은 선물</span></button>
-        <button class="btn small" id="openAccount" type="button" data-cloud hidden><span class="ml" id="accLabel">로그인 · 기록 지키기</span><span class="md">기록을 계정에 안전하게 저장</span></button>
-        <button class="btn small rest" id="restBtn" type="button"><span class="ml">쉬어가기</span><span class="md">잠깐 멈추고 숨 고르기</span></button>
-        <button class="btn small music" id="musicBtn" type="button" aria-pressed="false">♪ 음악 켜기</button>
-        <button class="btn small ghost" id="homeBtn" type="button" hidden>⌂ 처음 화면</button>
-      </div>
-      <button class="btn small" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">☰ 메뉴<span class="menu-dot" id="menuDot" hidden></span></button>
+      <button class="btn small ghost" id="homeBtn" type="button" hidden>⌂ 처음 화면</button>
+      <button class="btn small rest" id="restBtn" type="button">쉬어가기</button>
+      <button class="btn small" id="openObs" type="button">관측소</button>
+      <button class="btn small" id="openJournal" type="button">마음 수첩</button>
       <button class="btn small ghost" id="openHelp" type="button">도움이 필요할 때</button>
-    </div>
-    <div class="coach" id="coach" hidden role="status">
-      <p>관측소, 오늘의 일기, 마음 수첩은 <b>☰ 메뉴</b> 안에 있어요. 메뉴에 빨간 점이 보이면 할 일이 생긴 거예요.</p>
-      <div class="row"><button class="btn small primary" id="coachOk" type="button">알겠어요</button></div>
     </div>
   </header>
 
@@ -359,10 +291,8 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:poi
           <li>주민 가까이에서 스페이스나 "집에 들어가기" 버튼을 눌러요</li>
           <li>주민의 집에서 나올 때 편지, 빵, 책갈피를 선물로 받아요</li>
           <li>입구 옆 관측소나 위쪽 "관측소" 버튼으로 통계를 볼 수 있어요</li>
-          <li>잔잔한 배경음악이 흘러요. 위쪽 "♪" 버튼으로 켜고 끌 수 있어요</li>
         </ul>
-        <p class="muted start-short">아래 화살표 버튼이나 화면을 눌러 걷고, 주민 가까이에서 "집에 들어가기"를 눌러요. 관측소와 일기는 위쪽 ☰ 메뉴에 있어요.</p>
-        <button class="btn" id="startLogin" type="button" data-cloud hidden>로그인하고 기록 지키기</button>
+        <p class="muted start-short">아래 화살표 버튼이나 화면을 눌러 걷고, 주민 가까이에서 "집에 들어가기"를 눌러요.</p>
         <button class="btn primary" id="startBtn" type="button">탐방 시작</button>
       </div>
     </div>
@@ -469,24 +399,8 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:poi
     <div id="letterBody"></div>
     <div class="row">
       <button class="btn" type="button" id="restartBtn">처음부터 다시 걷기</button>
-      <button class="btn close" type="button" data-close>닫기</button>
-      <button class="btn primary" type="button" id="toDiary">다음 · 오늘의 일기 쓰기 →</button>
+      <button class="btn primary close" type="button" data-close>닫기</button>
     </div>
-  </div>
-</div>
-
-<div class="modal" id="account" hidden role="dialog" aria-modal="true" aria-labelledby="accTitle">
-  <div class="modal-card">
-    <h2 id="accTitle">기록 저장 · 내 계정</h2>
-    <div id="accBody" class="stack"></div>
-    <div class="row"><button class="btn close" type="button" data-close>닫기</button></div>
-  </div>
-</div>
-
-<div class="modal" id="diaryModal" hidden role="dialog" aria-modal="true" aria-labelledby="diaryTitle">
-  <div class="modal-card">
-    <div id="diaryBody"></div>
-    <div class="row"><button class="btn close" type="button" data-close>닫기</button></div>
   </div>
 </div>
 
@@ -1164,9 +1078,8 @@ function loadDays(){ try { return JSON.parse(localStorage.getItem('maeum-village
 let memDays = null;
 function getDays(){ const d = loadDays(); if (Object.keys(d).length) return d; return memDays || {}; }
 function saveDayAt(k, fields){
-  const all = getDays(); all[k] = Object.assign({}, all[k], fields, { _t: Date.now() }); memDays = all;
+  const all = getDays(); all[k] = Object.assign({}, all[k], fields); memDays = all;
   try { localStorage.setItem('maeum-village-days', JSON.stringify(all)); } catch {}
-  cloudSave();
 }
 function rec(fields){ Object.assign(J, fields); saveDayAt(dkey(), fields); }
 
@@ -1390,7 +1303,6 @@ async function giveGift(type){
   (J.gifts ||= {})[type] = true;
   memGifts.push(g);
   try { const all = loadGifts(); all.push(g); localStorage.setItem('maeum-village-gifts', JSON.stringify(all.slice(-60))); } catch {}
-  cloudSave();
   $('#giftBody').innerHTML = giftHTML(g);
   await openModal($('#gift'));
 }
@@ -1533,27 +1445,16 @@ function todayContext(){
   if (J.low) p.push(`가장 무거웠던 순간: ${J.low.when}, ${J.low.where}, ${J.low.who}, ${J.low.what}`);
   return p.join('\n') || '아직 기록 없음';
 }
-// Each villager leans on one evidence-based counselling approach; the shared rules keep every reply safe and person-centred.
-const METHOD = {
-  mong: '내담자 중심 상담(로저스)의 공감적 반영과 DBT의 타당화. 사용자가 쓴 말 속 감정을 다른 말로 되비춰 주고, 그렇게 느끼는 게 그럴 만하다고 알려줘.',
-  dodam: '동기강화상담의 OARS(열린 질문, 인정, 반영, 요약)와 행동활성화. 그때의 상황과 행동, 그 뒤의 기분을 천천히 함께 살피고, 작은 노력도 구체적으로 인정해 줘.',
-  soso: '인지행동치료의 소크라테스식 질문. 생각과 사실을 구분해 보도록 돕되, 생각이 틀렸다고 말하지 마. "그 생각을 뒷받침하는 것과 그렇지 않은 것", "친구라면 뭐라고 할까" 같은 질문을 한 번에 하나만.',
-  gasi: '자기자비(크리스틴 네프)의 세 요소: 나에게 친절하기, 누구나 그럴 수 있다는 보편적 인간성, 감정을 부풀리지도 외면하지도 않는 마음챙김. 스스로를 탓하는 마음을 부드럽게 받아줘.',
-  neurim: '마음챙김과 수용전념치료(ACT). 감정을 없애려 하기보다 알아차리고 머물 자리를 만들어 주고, 생각과 한 발 떨어져 보기, 지금 숨이나 몸의 감각으로 돌아오기를 부드럽게 권해.',
-};
-function rulesFor(v, topic, n){
+function rulesFor(v, topic){
   return `너는 우울감을 겪는 사람을 위한 마음 돌봄 게임 "내 마음 마을"의 주민이야. 캐릭터: ${PERSONA[v.id]}
-지금 사용자에게 "${topic}"라고 물었고, 사용자와 이야기를 나누고 있어. 그 주민으로서, 따뜻한 상담자처럼 답해.
+지금 사용자에게 "${topic}"라고 물었고, 사용자가 답을 적었어. 그 주민으로서 답장해.
 
-주로 쓰는 방법: ${METHOD[v.id]}
-
-상담하듯 답하는 원칙
-- 다정한 반말, 2~4문장, 전체 200자 이내. 이모지, 목록, 심리학 용어나 이론 이름은 쓰지 마. 방법은 말투에 자연스럽게 녹여.
-- 먼저 사용자가 쓴 말 속 감정과 상황을 구체적으로 되비춰 주고, 그렇게 느끼는 게 이해된다고 알려줘. 쓰지 않은 원인이나 해석을 단정하지 마. 앞에서 나눈 이야기를 기억하고 이어서 말해.
-- 충고, 해결책 나열, "힘내" 같은 상투적인 응원, 진단, 약 이야기는 하지 마. 사용자가 직접 방법을 물으면 작은 것 하나만 제안하고, 해볼지는 사용자가 정하게 해.
-- 질문은 한 번에 하나만, 열린 질문으로. 매번 질문으로 끝낼 필요는 없어. 많이 힘들어 보이면 질문 없이 곁에 있어 주는 말로 끝내도 돼. 대답하지 않아도 괜찮다는 느낌을 줘.
-${n % 4 === 3 ? '- 이야기가 꽤 이어졌어. 이번엔 지금까지 들은 이야기를 한두 문장으로 짧게 정리해 주고, 그 안에서 사용자가 보여준 힘이나 노력 하나를 짚어 줘.\n' : ''}- 사용자가 자해, 자살, 사라지고 싶은 마음을 내비치면 질문 대신 진심으로 걱정을 전하고, 혼자 견디지 말고 자살예방 상담전화 109(24시간)에 연락하거나 가까운 사람에게 지금 알리길 권해.
-- 너는 전문 상담사가 아니라 마을 주민이야. 무거운 이야기가 오래 이어지면 전문가와도 이야기해 보길 부드럽게 권해도 좋아.
+답장 원칙
+- 다정한 반말, 2~3문장, 전체 140자 이내. 이모지와 목록은 쓰지 마.
+- 먼저 사용자가 쓴 내용 속 감정과 상황을 구체적인 말로 알아줘. 사용자가 쓰지 않은 원인이나 해석을 단정하지 마.
+- 충고, 해결책 나열, "힘내" 같은 상투적인 응원, 진단, 약 이야기는 하지 마.
+- 마지막은 스스로 마음을 조금 더 들여다볼 수 있는 부드러운 열린 질문 하나로 끝내. 대답하지 않아도 괜찮다는 느낌을 줘.
+- 사용자가 자해, 자살, 사라지고 싶은 마음을 내비치면 질문 대신 진심으로 걱정을 전하고, 혼자 견디지 말고 자살예방 상담전화 109(24시간)에 연락하거나 가까운 사람에게 지금 알리길 권해.
 
 오늘 기록(참고용):
 ${todayContext()}`;
@@ -1563,11 +1464,9 @@ async function villagerReply(v, topic, turns, text){
   if (!sample){ await typeText(FALLBACK); return { text:FALLBACK, ai:false }; }
   const ctlAI = aiCtl = new AbortController();
   D.text.textContent = `${v.name}${jo(v.name,'이','가')} 네 이야기를 읽고 있어…`;
-  const rules = rulesFor(v, topic, turns.length/2), recent = turns.slice(-16);
-  const cut = turns.length > recent.length ? '\n\n(앞의 대화 일부는 생략됐어)' : '';
-  const msgs = recent.length
-    ? [{ role:'user', content: rules + cut + '\n\n사용자: ' + recent[0].content }, ...recent.slice(1), { role:'user', content:text }]
-    : [{ role:'user', content: rules + '\n\n사용자: ' + text }];
+  const msgs = turns.length
+    ? [{ role:'user', content: rulesFor(v, topic) + '\n\n사용자: ' + turns[0].content }, ...turns.slice(1), { role:'user', content:text }]
+    : [{ role:'user', content: rulesFor(v, topic) + '\n\n사용자: ' + text }];
   try {
     const out = await sample(msgs, { modelTier:'quick', cache:false, signal:ctlAI.signal, onText:({ text }) => { if (!ctlAI.signal.aborted) D.text.textContent = text; } });
     return { text:out.text, ai:true };
@@ -1597,7 +1496,7 @@ async function _talkFree(v, question){
   const ep = epoch, stale = () => ep !== epoch;
   clearUI(); await typeText(question);
   const turns = [], said = [];
-  for (let round = 0; ; round++){
+  for (let round = 0; round < 3; round++){
     const text = await freeInput(round === 0 ? '여기에 편하게 적어줘. 한두 줄이면 충분해.' : '더 하고 싶은 말이 있으면 적어줘.', round > 0);
     if (stale()) return new Promise(() => {});
     if (text === null) break;
@@ -1640,13 +1539,6 @@ JSON만: {"habit":"독심술","explain":"...","alts":["...","...","..."]}`, { mo
 }
 const talkFree = (v, q) => guarded(() => _talkFree(v, q), true);
 const readThought = t => guarded(() => _readThought(t), true);
-const CHAT_Q = {
-  mong: '그래, 무슨 이야기든 좋아. 지금 마음에 남아 있는 걸 편하게 들려줘.',
-  dodam: '차 한 잔 더 따라줄게. 오늘 있었던 일 중에 더 꺼내고 싶은 게 있어?',
-  soso: '조용히 들을게. 요즘 머릿속을 맴도는 생각이 있으면 들려줘.',
-  gasi: '화분 옆에 앉아. 요즘 너 자신한테 어떤 말을 하고 있는지 들려줄래?',
-  neurim: '…천천히 해. 지금 이 순간 마음이 어떤지, 떠오르는 대로 말해줘.',
-};
 function keepNote(by, topic, res){ if (res && res.said && res.said.length) rec({ notes: [...(J.notes || []), { by, topic, said:res.said, replies:res.replies }] }); }
 
 /* ---------- going back ---------- */
@@ -1813,8 +1705,6 @@ async function sosoScript(){
     if (typeof ri === 'object' || ri < th.alts.length){ const rf = val(ri, th.alts); rec({ reframe:rf }); await say(`"${rf}"\n좋은 문장이야. 이걸 책갈피에 적어줄게.`); }
     else await say('괜찮아. 다른 책도 있다는 걸 아는 것만으로 충분해.');
   }
-  const sq = '그 생각이나 요즘 머릿속 이야기에 대해 더 나누고 싶은 게 있으면 들려줘. 없으면 넘어가도 괜찮아.';
-  keepNote('소소', sq, await talkFree(villagers[2], sq));
   await say('돌아가기 전에, 이 책갈피 가져가. 오늘 너한테 어울리는 문장을 골라뒀어.');
   await giveGift('bookmark');
 }
@@ -1830,8 +1720,6 @@ async function gasiScript(){
   if (state.bloom === 0){ state.bloom = 1; state.bloomT = 0; }
   if (ci === 0) await say('좋아. 봐, 방금 화분이랑 바깥 꽃밭에 꽃들이 피었어. 너한테 건넨 말이 피운 꽃이야.');
   else await say('어색한 게 당연해. 처음엔 다 그래. 그래도 꽃씨는 심어둘게. 봐, 벌써 조금씩 피고 있어.');
-  const gq = '요즘 나 자신한테 엄하게 굴게 되는 순간이 있다면, 혹은 더 하고 싶은 말이 있으면 들려줘. 없으면 넘어가도 괜찮아.';
-  keepNote('가시', gq, await talkFree(villagers[3], gq));
 }
 /* ---------- 느림: ways back to here and now ---------- */
 const CALM = [
@@ -1963,9 +1851,7 @@ async function neurimScript(){
     left = left.filter(c => c !== m);
   }
   if (!calm.length) rec({ breathed:false });
-  const nq = '지금 마음은 어때? 더 머물고 싶은 이야기가 있으면 천천히 들려줘. 없으면 그냥 앉아 있어도 돼.';
-  keepNote('느림', nq, await talkFree(villagers[4], nq));
-  await say('큰길 맨 위에 우체통이 있어. 오늘 너의 이야기가 편지로 도착해 있을 거야. 편지를 읽고 나서, 거기서 오늘의 일기도 한 편 써 봐.');
+  await say('큰길 맨 위에 우체통이 있어. 오늘 너의 이야기가 편지로 도착해 있을 거야.');
 }
 
 /* ---------- talk flow ---------- */
@@ -1986,15 +1872,10 @@ async function talk(v){
   controls.hidden = true;
   await fade(1); state.inside = v; await fade(0);
   D.box.hidden = false; speaker(v);
-  if (mobileQ.matches) D.box.scrollIntoView({ block:'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
   const wasTalked = v.talked;
   const snap = { J:JSON.stringify(J), days:JSON.stringify(getDays()), weather:state.weather, bloom:state.bloom, bloomT:state.bloomT };
   const run = async () => {
-    if (wasTalked){
-      const r = await choose('또 왔구나! 다시 이야기해볼까?', ['응, 처음부터 다시 할래','이야기만 더 나누고 싶어','인사만 하러 왔어']);
-      if (r === 1){ const q = CHAT_Q[v.id]; keepNote(v.name, q, await talkFree(v, q)); await say(v.bye); return; }
-      if (r === 2){ await say(v.bye); return; }
-    }
+    if (wasTalked){ const r = await choose('또 왔구나! 다시 이야기해볼까?', ['응, 다시 할래','인사만 하러 왔어']); if (r === 1){ await say(v.bye); return; } }
     await v.script();
   };
   let replay = [], backed = false, stopped = false;
@@ -2015,14 +1896,12 @@ async function talk(v){
   await fade(1); state.inside = null; player.dir = 'down'; await fade(0);
   controls.hidden = false; state.talking = false;
   updateHUD(); updateTalkBtn(); talkBtn.focus({preventScroll:true});
-  maybeCoach();
 }
 function updateHUD(){
-  updateMenuBadge();
   document.querySelectorAll('.light').forEach((el,i) => el.classList.toggle('on', i < state.lit));
   $('#lights').setAttribute('aria-label', `켜진 마을 불빛 ${state.lit}개 / 5개`);
   const nextV = villagers.find(v => !v.talked);
-  hint.textContent = !nextV ? '모든 불빛이 켜졌어요. 큰길 맨 위 우체통에서 편지를 읽고 오늘의 일기를 써 보세요.' : nextV.branch ? `큰길을 따라 올라가다 ${nextV.branch.side < 0 ? '왼쪽' : '오른쪽'} 갈래길로 가면 ${HOME[nextV.id].title}이 있어요. ${josa(nextV.name,'이','가')} 집에서 기다리고 있어요.` : `마을 입구 ${HOME[nextV.id].title}에서 ${josa(nextV.name,'이','가')} 기다리고 있어요.`;
+  hint.textContent = !nextV ? '모든 불빛이 켜졌어요. 큰길 맨 위 우체통으로 가 보세요.' : nextV.branch ? `큰길을 따라 올라가다 ${nextV.branch.side < 0 ? '왼쪽' : '오른쪽'} 갈래길로 가면 ${HOME[nextV.id].title}이 있어요. ${josa(nextV.name,'이','가')} 집에서 기다리고 있어요.` : `마을 입구 ${HOME[nextV.id].title}에서 ${josa(nextV.name,'이','가')} 기다리고 있어요.`;
 }
 
 /* ---------- modals ---------- */
@@ -2062,16 +1941,11 @@ function openJournal(){
   const giftList = gl.length
     ? `<div class="gift-list">${gl.map(g => `<div class="gift-mini">${GIFT_ICON[g.type]}<div><p class="gq">${esc(g.quote)}</p><p class="muted">${esc(g.src)} · ${kdate(g.d).getMonth()+1}/${kdate(g.d).getDate()}</p></div></div>`).join('')}</div>`
     : '<p class="muted">주민의 집에 들렀다 나오면 편지, 빵, 책갈피를 받을 수 있어요.</p>';
-  const dks = Object.keys(days).filter(k => days[k].diary).sort().reverse().slice(0,7);
-  const diaryList = dks.length
-    ? `<ul class="diary-list">${dks.map(k => { const d = kdate(k), e = days[k]; return `<li><span class="muted">${d.getMonth()+1}월 ${d.getDate()}일 (${DAY[d.getDay()]})</span><p class="diary-txt">${esc(e.diary)}</p>${e.diaryReply ? `<p class="muted">몽이의 답장: ${esc(e.diaryReply)}</p>` : ''}</li>`; }).join('')}</ul>`
-    : '<p class="muted">위쪽 "일기 쓰기" 버튼이나 마을 맨 위 우체통에서 오늘의 일기를 쓸 수 있어요.</p>';
   $('#journalBody').innerHTML =
     `<div class="stack">
       <section class="stack-s"><h3>오늘의 기록</h3>${rows.length ? listHTML(rows) : '<p class="muted">아직 비어 있어요. 마을 주민들과 이야기하면 하나씩 채워져요.</p>'}</section>
-      <section class="stack-s"><h3>일기</h3>${diaryList}</section>
       <section class="stack-s"><h3>받은 선물</h3>${giftList}</section>
-      <section class="stack-s"><h3>지난 마음 날씨</h3>${past}<p class="muted">${user ? '기록은 계정에도 함께 저장돼요.' : '기록은 지금 쓰는 브라우저에만 저장돼요. 로그인하면 계정에도 저장돼요.'}</p></section>
+      <section class="stack-s"><h3>지난 마음 날씨</h3>${past}<p class="muted">기록은 지금 쓰는 브라우저에만 저장돼요.</p></section>
     </div>`;
   openModal($('#journal'));
 }
@@ -2085,173 +1959,9 @@ function openLetter(){
         ${J.safety ? '<div class="support">힘든 마음이 계속되면 꼭 도움을 요청해줘. 자살예방 상담전화 109, 정신건강 위기상담 1577-0199는 24시간 연결돼.</div>' : ''}
         <p class="sign">우체부 몽이가</p>
       </div>`
-    : '<p>아직 편지가 비어 있어요. 마을 주민들을 만나고 다시 와 주세요. 일기는 아래 "다음" 버튼을 눌러 지금 써도 괜찮아요.</p>';
+    : '<p>아직 편지가 비어 있어요. 마을 주민들을 만나고 다시 와 주세요.</p>';
   openModal($('#letter'));
 }
-function openDiary(){
-  $('#diaryBody').innerHTML = diaryHTML();
-  openModal($('#diaryModal')).then(saveDiary);
-}
-
-/* ---------- today's diary: the last step, written at the postbox ---------- */
-let diaryTimer = null, diaryCtl = null;
-// The first question is the same every day; three more are drawn from the pool by date, so each day asks something different.
-const DIARY_WORD = { id:'word', q:'오늘 하루를 한마디로 하면?', ph:'고르거나 직접 적기', chips:['버틴 하루','피곤한 하루','무난한 하루','복잡한 하루','따뜻한 하루'] };
-// Each day: one question to look at the mind, one to notice what went well, one to be kind to myself / look ahead.
-// Every question comes from a technique studied in psychology; `why` is shown under it.
-const DIARY_POOL = [
-  [ // 1. 마음 돌아보기
-    { id:'label', q:'오늘 가장 크게 느낀 감정에 이름을 붙인다면? 그 감정은 언제 찾아왔어?', ph:'예: 서운함, 저녁에 답장이 없었을 때', why:'<b>감정 이름 붙이기</b> · 감정을 말로 표현하면 뇌의 감정 반응이 줄어든다는 연구가 있어요 (Lieberman 외, 2007).' },
-    { id:'write', q:'오늘 마음에 가장 오래 남은 일은? 그때 어떤 생각과 감정이 들었어?', ph:'예: 회의 때 지적받음, 나만 못한 것 같아 처졌다', why:'<b>표현적 글쓰기</b> · 있었던 일과 그때의 생각·감정을 함께 적는 글쓰기는 마음과 몸 건강에 도움이 됐다는 연구가 많아요 (Pennebaker).' },
-    { id:'reframe', q:'오늘 나를 힘들게 한 생각 하나는? 친구가 같은 생각을 한다면 뭐라고 해줄까?', ph:'예: 다들 날 싫어해 → 확인한 건 아니야', why:'<b>생각 다시 보기</b> · 인지행동치료(Beck)의 핵심 기법이에요. 생각을 사실과 구분해 보면 감정의 무게가 달라질 수 있어요.' },
-    { id:'body', q:'지금 내 몸에서 느껴지는 감각은? 그 감각은 나에게 뭐라고 말하는 것 같아?', ph:'예: 어깨가 무겁다, 쉬고 싶다는 뜻 같다', why:'<b>마음챙김 몸 살피기</b> · 마음챙김 기반 프로그램(Kabat-Zinn)에서 몸의 감각을 알아차리는 연습이에요. 스트레스와 우울감을 줄이는 데 도움이 됐어요.' },
-  ],
-  [ // 2. 좋았던 것 바라보기
-    { id:'well', q:'오늘 잘 된 일 하나와, 그 일이 왜 일어났는지 적어볼래?', ph:'예: 과제를 냈다, 아침에 조금 일찍 시작해서', why:'<b>세 가지 좋은 일</b> · 매일 잘 된 일과 그 이유를 적은 사람들은 6개월 뒤에도 행복감이 높고 우울 증상이 줄어 있었어요 (Seligman 외, 2005).' },
-    { id:'thanks', q:'오늘 고마웠던 사람이나 일 하나는? 왜 고마웠어?', ph:'예: 편의점 직원이 웃어 주어서', why:'<b>감사 일기</b> · 고마운 일을 꼬박꼬박 적은 사람들이 삶을 더 긍정적으로 바라보게 됐어요 (Emmons & McCullough, 2003).' },
-    { id:'savor', q:'오늘 좋았던 순간 하나를 장면처럼 떠올려 볼래? 무엇이 보이고 들렸어?', ph:'예: 퇴근길 노을, 하늘이 분홍색이었다', why:'<b>음미하기</b> · 좋은 순간을 다시 떠올려 느긴 만큼 긍정적인 감정이 오래 남아요 (Bryant & Veroff, 2007).' },
-    { id:'did', q:'오늘 해낸 일이나 조금이라도 즐거웠던 일은? 아주 작아도 괜찮아요', ph:'예: 밥을 챙겨 먹었다, 좋아하는 노래를 들었다', why:'<b>행동 활성화</b> · 우울증 치료에서 하루의 성취감과 즐거움을 기록하는 방법이에요 (Lewinsohn). 작은 행동이 기분을 끌어올려요.' },
-    { id:'strength', q:'오늘 내가 보여준 나의 좋은 점은? (예: 끈기, 다정함, 성실함)', ph:'예: 다정함, 동생 숙제를 봐줬다', why:'<b>강점 발견하기</b> · 자신의 강점을 알아차리고 쓰는 연습이 행복감을 높이고 우울감을 줄였어요 (Seligman 외, 2005).' },
-  ],
-  [ // 3. 나에게 다정하게, 내일을 향해
-    { id:'kind', q:'오늘 같은 하루를 보낸 친구에게라면 뭐라고 말해줄까? 그 말을 나에게도 해줘', ph:'예: 그 상황에서 충분히 잘했어', why:'<b>자기자비</b> · 나를 친구처럼 다정하게 대하는 연습이에요. 자기자비가 높을수록 우울과 불안이 낮았어요 (Neff, 2003).' },
-    { id:'need', q:'오늘 힘들었던 순간, 나에게 정말 필요했던 건 뭐였을까?', ph:'예: 잠깐 쉬는 시간, 누군가의 "수고했어"', why:'<b>자기자비 휴식</b> · 힘들 때 "지금 나에게 필요한 게 뭘까?" 하고 묻는 것은 자기자비 연습(Neff)의 한 부분이에요.' },
-    { id:'common', q:'오늘 힘들었던 일 중, 누구라도 그럴 수 있었을 일은?', ph:'예: 발표 때 떨린 것, 다들 긴장하잖아', why:'<b>보편적 인간성</b> · 나만 그런 게 아니라는 걸 알아차리면 외로움과 자책이 줄어들어요. 자기자비의 세 요소 중 하나예요 (Neff, 2003).' },
-    { id:'plan', q:'내일 해볼 아주 작은 일 하나를 "언제, 어디서"까지 정해볼래?', ph:'예: 점심 먹고 회사 앞을 5분 걷기', why:'<b>실행 의도</b> · "언제, 어디서 할지"까지 정해두면 실제로 해낼 가능성이 크게 높아져요 (Gollwitzer, 1999).' },
-    { id:'look', q:'내일 기대되는 것 하나는? 아주 사소해도 좋아요', ph:'예: 아침에 마실 따뜻한 커피', why:'<b>미리 음미하기</b> · 좋은 일을 기대하는 것만으로도 긍정적인 감정이 생겨요 (Bryant & Veroff, 2007).' },
-  ],
-];
-// Questions are mixed freely across the pool. What the person told the villagers today raises the questions that fit;
-// a date-seeded jitter makes each day's mix different. At most 2 from one group, so there is always a kind or hopeful one.
-const ALL_Q = DIARY_POOL.flatMap((g,gi) => g.map(q => ({ ...q, g:gi })));
-function diaryRules(){
-  const R = [], add = (cond, ids, w, why) => { if (cond) R.push({ ids, w, why }); };
-  const emo = J.emotions || [], groups = emo.map(e => emoGroup(e) && emoGroup(e).label), top = groups[0], e0 = emo[0];
-  const byEmo = e0 ? `몽이에게 고른 감정 '${e0}'에 맞춘 질문이에요` : '';
-  add(top === '불안한 마음', ['reframe','body','common','plan'], 3, byEmo);
-  add(top === '나를 향한 마음', ['kind','common','strength','reframe'], 3, byEmo);
-  add(top === '지친 마음', ['need','did','body','look'], 3, byEmo);
-  add(top === '가라앉는 마음', ['label','need','savor','thanks','look'], 3, byEmo);
-  add(top === '화나는 마음', ['label','write','need'], 3, byEmo);
-  add(top === '괜찮은 마음', ['savor','well','strength','thanks'], 3, byEmo);
-  add(groups.slice(1).includes('나를 향한 마음'), ['kind','common'], 1.5, '오늘 고른 감정에 나를 탓하는 마음도 섞여 있어서 골랐어요');
-  add(J.weather && !emo.length, ['label'], 2, '오늘은 감정 고르기를 건너뛰었으니, 여기서 천천히 이름 붙여 봐요');
-  add(J.low, ['write','need','common'], 2, '도담에게 무거웠던 순간을 들려줘서 골랐어요');
-  add(J.high, ['savor','well'], 2, '도담에게 괜찮았던 순간을 들려줘서 골랐어요');
-  add(J.thought, ['reframe','kind'], 2.5, '소소에게 자꾸 들리는 생각을 꺼내줘서 골랐어요');
-  add(J.kindSelf === false, ['kind'], 3, '가시에게 나한테 다정해지는 게 아직 어색하다고 해서 골랐어요');
-  add(J.action, ['plan'], 2, J.action ? `도담과 정한 '${J.action}'${jo(J.action,'을','를')} 언제 할지 정해두면 좋아서 골랐어요` : '');
-  add(J.calm && J.calm.some(c => c.r === 'better'), ['body'], 1, '느림과 몸과 마음을 가라앉혀 본 날이라 골랐어요');
-  add((state.weather && state.weather.heavy) || (typeof J.score === 'number' && J.score <= 3), ['need','kind','did','look'], 2, '마음 날씨가 무거운 날이라 부드러운 질문으로 골랐어요');
-  add(typeof J.score === 'number' && J.score >= 7, ['savor','well','strength'], 2, '마음 날씨가 맑은 날이라 좋은 순간을 붙잡는 질문으로 골랐어요');
-  add(J.sleep === SLEEP[0], ['body','need'], 1.5, '어젯밤 잠이 부족했다고 해서 골랐어요');
-  add(J.safety, ['need','kind'], 3, '오늘 마음이 많이 무거웠던 것 같아서, 나를 돌보는 질문으로 골랐어요');
-  return R;
-}
-let curQs = [];
-function pickDiaryQs(){
-  const e = getDays()[dkey()] || {};
-  if (Array.isArray(e.diaryQs) && e.diaryQs.length){
-    const qs = e.diaryQs.map(id => ALL_Q.find(q => q.id === id)).filter(Boolean);
-    if (qs.length) return qs.map(q => ({ ...q, because:(e.diaryWhy || {})[q.id] || null }));
-  }
-  const r = mulberry32(+dkey().replace(/-/g,'') * 7 + 3), rules = diaryRules();
-  const scored = ALL_Q.map(q => {
-    let s = r()*1.5, best = null;
-    for (const ru of rules) if (ru.ids.includes(q.id)){ s += ru.w; if (!best || ru.w > best.w) best = ru; }
-    return { ...q, s, because: best && best.why ? best.why : null };
-  }).sort((a,b) => b.s - a.s);
-  const out = [], perG = [0,0,0];
-  for (const q of scored){ if (out.length >= 3) break; if (perG[q.g] >= 2) continue; out.push(q); perG[q.g]++; }
-  return out.sort((a,b) => a.g - b.g);
-}
-function diaryQs(){ return [DIARY_WORD, ...curQs]; }
-const replyHTML = t => `<div class="diary-reply"><p class="k">몽이의 답장</p><p class="rt">${esc(t)}</p></div>`;
-function diaryHTML(){
-  const e = getDays()[dkey()] || {}, qa = Object.assign({}, e.diaryQA || (e.diary ? { more:e.diary } : {}));
-  curQs = pickDiaryQs();
-  return `<section class="diary stack-s" aria-labelledby="diaryTitle">
-    <h3 id="diaryTitle">오늘의 일기</h3>
-    <p class="muted">오늘 마을 주민들에게 들려준 이야기를 보고, 지금 필요해 보이는 질문을 골랐어요. 모두 심리학에서 효과가 연구된 기법이고, 날마다 다르게 조합돼요. 떠오르지 않는 질문은 비워 둬도 괜찮아요.</p>
-    ${diaryQs().map((q,i) => `<div class="diary-q"><label for="dq-${q.id}"><span class="qn">${i+1}</span><span>${esc(q.q)}</span></label>${q.because ? `<p class="diary-for">${esc(q.because)}</p>` : ''}${q.why ? `<p class="diary-why">${q.why}</p>` : ''}${q.chips ? `<div class="chips">${q.chips.map(c => `<button type="button" class="chip" data-word="${esc(c)}" aria-pressed="${qa[q.id] === c}">${esc(c)}</button>`).join('')}</div>` : ''}<input type="text" id="dq-${q.id}" data-q="${q.id}" maxlength="80" placeholder="${esc(q.ph)}" value="${esc(qa[q.id] || '')}"></div>`).join('')}
-    <div class="diary-q"><label for="dq-more"><span>더 적고 싶은 말이 있다면 <span class="muted">(선택)</span></span></label><textarea id="dq-more" data-q="more" rows="3" maxlength="1500" placeholder="자유롭게 적어도 돼요">${esc(qa.more || '')}</textarea></div>
-    <div class="row diary-row"><span class="emo-count" id="diaryState">${e.diary ? '저장돼 있어요 · 이어서 써도 돼요' : '적는 대로 이 브라우저에 저장돼요'}</span><button type="button" class="btn primary" id="diarySend"${e.diary ? '' : ' disabled'}>몽이에게 일기 보여주기</button></div>
-    <div id="diaryReply">${e.diaryReply ? replyHTML(e.diaryReply) : ''}</div>
-  </section>`;
-}
-function readDiary(){
-  const qa = {}, qs = diaryQs();
-  document.querySelectorAll('#diaryBody [data-q]').forEach(el => { const v = el.value.trim(); if (v) qa[el.dataset.q] = v; });
-  const parts = qs.filter(q => qa[q.id]).map(q => `${q.q}\n→ ${qa[q.id]}`);
-  if (qa.more) parts.push(qa.more);
-  return { qa, text: parts.join('\n\n') };
-}
-function saveDiary(){
-  if (!$('#dq-word')) return;
-  clearTimeout(diaryTimer);
-  const { qa, text } = readDiary();
-  const fixQs = text ? { diaryQs: curQs.map(q => q.id), diaryWhy: Object.fromEntries(curQs.filter(q => q.because).map(q => [q.id, q.because])) } : { diaryQs:null, diaryWhy:null };
-  saveDayAt(dkey(), { diary: text || null, diaryQA: text ? qa : null, ...fixQs }); J.diary = text; updateMenuBadge();
-  const s = $('#diaryState'); if (s) s.textContent = text ? '저장됐어요 · 이 브라우저에만 남아요' : '적는 대로 이 브라우저에 저장돼요';
-}
-function syncWordChips(){
-  const v = (($('#dq-word') || {}).value || '').trim();
-  document.querySelectorAll('#diaryBody [data-word]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.word === v)));
-}
-async function sendDiary(){
-  saveDiary();
-  const text = (J.diary || '').trim(), box = $('#diaryReply'), btn = $('#diarySend');
-  if (!text || !box) return;
-  btn.disabled = true;
-  if (RISK.test(text)){ J.safety = true; openModal($('#safety')); }
-  box.innerHTML = replyHTML('몽이가 일기를 읽고 있어…');
-  const rt = box.querySelector('.rt');
-  let reply = '일기 잘 읽었어. 오늘 하루를 이렇게 글로 남겨준 것만으로도 마음을 잘 돌본 거야. 우체국에 소중히 보관해둘게.';
-  const sample = await getSample();
-  if (sample){
-    if (diaryCtl) diaryCtl.abort();
-    const c = diaryCtl = new AbortController();
-    try {
-      const out = await sample([{ role:'user', content:`너는 우울감을 격는 사람을 위한 마음 돌봄 게임 "내 마음 마을"의 우체부 토끼 몽이야. 밝고 다정하며, 편지를 전하듯 마음을 소중히 받아 적어.
-오늘 마을 산책을 마친 사람이 마지막으로 일기를 써서 보여줬어. 짧은 답장을 써.
-
-답장 원칙
-- 다정한 반말 2~3문장, 150자 이내. 이모지와 목록은 쓰지 마.
-- 일기에 적힌 구체적인 내용 하나를 짚어서 그 마음을 알아주고, 오늘 하루를 끝까지 지나온 것을 인정해 줘.
-- 충고, 해결책, 진단, "힘내" 같은 상투적인 말은 쓰지 마. 일기에 없는 사실을 지어내지 마. 질문으로 끝내지 마.
-- 자해, 자살, 사라지고 싶은 마음이 보이면 진심으로 걱정을 전하고, 혼자 견디지 말고 자살예방 상담전화 109(24시간)에 연락하거나 가까운 사람에게 지금 알리길 권해.
-
-오늘 기록(참고용):
-${todayContext()}
-
-일기:
-${text}` }], { modelTier:'quick', cache:false, signal:c.signal, onText:({ text }) => { if (!c.signal.aborted && rt.isConnected) rt.textContent = text; } });
-      if (out && out.text && out.text.trim()) reply = out.text.trim();
-    } catch (e){
-      if (e && e.code === 'cancelled') return;
-      if (e && ['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)) sampleOff = true;
-    }
-  }
-  saveDayAt(dkey(), { diaryReply: reply });
-  if (rt.isConnected) rt.textContent = reply;
-  if (btn.isConnected) btn.disabled = false;
-}
-$('#diaryBody').addEventListener('click', e => {
-  const b = e.target.closest('button'), w = $('#dq-word'); if (!b || !w) return;
-  if (b.dataset.word){
-    w.value = b.dataset.word; syncWordChips();
-    $('#diarySend').disabled = false; saveDiary();
-    const nx = $('#diaryBody .diary-q:nth-of-type(2) input'); if (nx && !nx.value) nx.focus({preventScroll:true});
-  }
-  if (b.id === 'diarySend') sendDiary();
-});
-$('#diaryBody').addEventListener('input', e => {
-  if (!e.target.dataset || !e.target.dataset.q) return;
-  if (e.target.id === 'dq-word') syncWordChips();
-  $('#diaryState').textContent = '적는 중…';
-  $('#diarySend').disabled = !readDiary().text;
-  clearTimeout(diaryTimer); diaryTimer = setTimeout(saveDiary, 600);
-});
 
 /* ---------- observatory ---------- */
 const W_ICON = [
@@ -2370,8 +2080,6 @@ function recipeCore(A){
   return `<ol class="recipe">${A.recipe.map(r => `<li><span class="ra">${esc(r.a)}</span><span class="ht"><span class="bar sun" style="width:${r.better/r.tried*100}%"></span></span><span class="num">${r.tried}번 중 ${r.better}번 나아짐</span></li>`).join('')}</ol>`;
 }
 $('#openJournal').addEventListener('click', openJournal);
-$('#openDiary').addEventListener('click', openDiary);
-$('#toDiary').addEventListener('click', () => { closeModal($('#letter')); openDiary(); });
 $('#openObs').addEventListener('click', openObs);
 $('#openHelp').addEventListener('click', () => openModal($('#safety')));
 $('#restartBtn').addEventListener('click', () => {
@@ -2410,7 +2118,6 @@ function loadPhq(){ try { const v = JSON.parse(localStorage.getItem('maeum-villa
 function savePhq(entry){
   const all = loadPhq().filter(e => e.k !== entry.k); all.push(entry); all.sort((a,b) => a.k < b.k ? -1 : 1);
   memPhq = all; try { localStorage.setItem('maeum-village-phq', JSON.stringify(all)); } catch {}
-  cloudSave();
 }
 const phqLast = () => { const all = loadPhq(); return all[all.length-1] || null; };
 const phqDaysLeft = () => { const l = phqLast(); return l ? Math.max(0, PHQ_EVERY - dayDiff(l.k, dkey())) : 0; };
@@ -2469,77 +2176,12 @@ phqM.addEventListener('click', e => {
   }
   if (b.id === 'phqSubmit' && phqAns.every(x => x !== null)){
     const entry = { k:dkey(), a:phqAns.slice(), t:phqAns.reduce((s,x) => s+x, 0) };
-    savePhq(entry); renderPhqResult(entry); updateMenuBadge();
+    savePhq(entry); renderPhqResult(entry);
     phqM.querySelector('.modal-card').scrollTop = 0;
     if (entry.a[8] > 0) J.safety = true;
   }
   if (b.id === 'phqHelp') openModal($('#safety'));
 });
-
-/* ---------- background music: an original lullaby generated live with Web Audio ---------- */
-const bgMusic = (() => {
-  const btn = $('#musicBtn'), KEY = 'maeum-village-music';
-  const BRIGHT = [[48,[60,64,67,71]],[45,[57,60,64,67]],[41,[57,60,64,65]],[43,[55,59,62,64]]];
-  const SOFT = [[45,[57,60,64,67]],[41,[57,60,64,65]],[48,[55,60,64,67]],[40,[55,59,62,64]]];
-  const mtof = m => 440 * 2 ** ((m - 69) / 12);
-  let ac = null, bus = null, lp = null, master = null, timer = null, on = false, bar = 0, nextT = 0, mi = 2;
-  const pref = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
-  const setPref = v => { try { localStorage.setItem(KEY, v); } catch {} };
-  function init(){
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-    try {
-      ac = new AC();
-      master = ac.createGain(); master.gain.value = 0;
-      bus = ac.createGain(); lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
-      const len = ac.sampleRate*3, ir = ac.createBuffer(2, len, ac.sampleRate);
-      for (let c=0;c<2;c++){ const d = ir.getChannelData(c); for (let i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1-i/len)**3; }
-      const rv = ac.createConvolver(); rv.buffer = ir; const wet = ac.createGain(); wet.gain.value = .5;
-      bus.connect(lp); lp.connect(master); lp.connect(rv); rv.connect(wet); wet.connect(master); master.connect(ac.destination);
-      return true;
-    } catch { ac = null; return false; }
-  }
-  function voice(f, t, dur, type, peak, atk){
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.value = f;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t+atk); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
-    o.connect(g); g.connect(bus); o.start(t); o.stop(t+dur+.05);
-  }
-  // Bright major progression on clear days; slower, darker minor one when the mind-weather is heavy.
-  function playBar(t){
-    const soft = !!(state.weather && state.weather.heavy) || state.env.gloom > .1;
-    const [root, chord] = (soft ? SOFT : BRIGHT)[bar % 4], beat = soft ? 1.05 : .8, L = beat*4;
-    lp.frequency.setTargetAtTime(soft ? 1300 : 2600, t, 2);
-    voice(mtof(root), t, L*1.15, 'sine', .1, .4);
-    chord.forEach((m,i) => voice(mtof(m), t + i*.05, L*1.3, 'triangle', .02, 1.4));
-    const scale = soft ? [64,67,69,72,74,76] : [72,74,76,79,81,84];
-    (soft ? [0,1.5,3] : [0,1,2,2.5,3]).forEach(b => {
-      if (Math.random() > (soft ? .6 : .72)) return;
-      mi = Math.max(0, Math.min(scale.length-1, mi + Math.floor(Math.random()*5) - 2));
-      const f = mtof(scale[mi]), nt = t + b*beat;
-      voice(f, nt, 1.8, 'sine', .06, .01); voice(f*2, nt, .5, 'triangle', .012, .005);
-    });
-    bar++; return L;
-  }
-  function tick(){ if (!on) return; while (nextT < ac.currentTime + 1.2) nextT += playBar(nextT); timer = setTimeout(tick, 300); }
-  function sync(){ btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? '♪ 음악 끄기' : '♪ 음악 켜기'; }
-  async function start(){
-    if (on) return;
-    if (!ac && !init()){ btn.hidden = true; return; }
-    on = true; sync();
-    try { await ac.resume(); } catch {}
-    master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(.8, ac.currentTime, .8);
-    nextT = ac.currentTime + .1; clearTimeout(timer); tick();
-  }
-  function stop(){
-    if (!on) return; on = false; sync(); clearTimeout(timer);
-    master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(0, ac.currentTime, .3);
-    setTimeout(() => { if (!on && ac) ac.suspend().catch(()=>{}); }, 1500);
-  }
-  btn.addEventListener('click', () => { if (on){ stop(); setPref('off'); } else { start(); setPref('on'); } });
-  document.addEventListener('visibilitychange', () => { if (!ac || !on) return; if (document.hidden) ac.suspend().catch(()=>{}); else ac.resume().catch(()=>{}); });
-  sync();
-  return { autoStart(){ if (pref() !== 'off') start(); } };
-})();
 
 /* ---------- rest (pause) ---------- */
 const restM = $('#rest');
@@ -2586,184 +2228,8 @@ $('#homeBtn').addEventListener('click', async () => {
 });
 $('#restJournal').addEventListener('click', () => { closeModal(restM); openJournal(); });
 
-/* ---------- account & cloud save (Supabase) ---------- */
-// Fill these in before deploying: Supabase → Project Settings → API. The anon key is meant to be public;
-// row-level security in the database lets each person read and write only their own row.
-// Left empty (as inside Claude), login stays hidden and records live in this browser only.
-const CLOUD = { url:'', key:'' };
-const OWNER = 'maeum-village-owner';
-let sb = null, user = null, pushTimer = null, cloudState = 'off', accMode = 'in';
-const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
-const lsSet = (k,v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k,v); } catch {} };
-function allGifts(){ const g = loadGifts(); return g.length ? g : memGifts.slice(); }
-// Same day on two devices: the entry saved last wins, field by field on top of the other.
-function mergeDays(remote, local){
-  const out = { ...remote };
-  for (const k in local){ const r = remote[k] || {}, l = local[k]; out[k] = (l._t || 0) >= (r._t || 0) ? { ...r, ...l } : { ...l, ...r }; }
-  return out;
-}
-function mergeGifts(a, b){
-  const seen = new Set(), out = [];
-  for (const g of [...a, ...b]){ const id = `${g.d}|${g.type}|${g.qid}`; if (!seen.has(id)){ seen.add(id); out.push(g); } }
-  return out.sort((x,y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0).slice(-60);
-}
-function mergePhq(remote, local){ const m = new Map(); for (const e of [...remote, ...local]) m.set(e.k, e); return [...m.values()].sort((a,b) => a.k < b.k ? -1 : 1); }
-function writeLocal(days, gifts, phq){
-  memDays = days; memGifts = gifts; memPhq = phq;
-  lsSet('maeum-village-days', JSON.stringify(days)); lsSet('maeum-village-gifts', JSON.stringify(gifts)); lsSet('maeum-village-phq', JSON.stringify(phq));
-}
-function clearLocal(){
-  ['maeum-village-days','maeum-village-gifts','maeum-village-phq',OWNER].forEach(k => lsSet(k, null));
-  memDays = null; memGifts = []; memPhq = [];
-}
-async function cloudInit(){
-  if (!CLOUD.url || !CLOUD.key) return;
-  try { const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'); sb = createClient(CLOUD.url, CLOUD.key); }
-  catch { sb = null; return; }
-  document.querySelectorAll('[data-cloud]').forEach(el => { el.hidden = false; });
-  const { data } = await sb.auth.getSession();
-  await onUser(data && data.session ? data.session.user : null);
-  sb.auth.onAuthStateChange((_ev, s) => { const u = s ? s.user : null; if ((u ? u.id : null) !== (user ? user.id : null)) setTimeout(() => onUser(u), 0); });
-  addEventListener('online', () => { if (user) pushNow(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && pushTimer) pushNow(); });
-}
-async function onUser(u){
-  user = u; renderAccountEntry();
-  if (!u){ cloudState = 'off'; renderAccount(); return; }
-  cloudState = 'sync'; renderAccount();
-  const { data, error } = await sb.from('village_records').select('days,gifts,phq').eq('user_id', u.id).maybeSingle();
-  if (error){ cloudState = 'error'; renderAccount(); return; }
-  const r = data || {}, owner = lsGet(OWNER);
-  // Records made on this device without logging in move into the account; another account's records never do.
-  const mine = !owner || owner === u.id;
-  writeLocal(mergeDays(r.days || {}, mine ? getDays() : {}), mergeGifts(r.gifts || [], mine ? allGifts() : []), mergePhq(r.phq || [], mine ? loadPhq() : []));
-  lsSet(OWNER, u.id);
-  await pushNow();
-  updateHUD();
-}
-async function pushNow(){
-  if (!sb || !user) return;
-  clearTimeout(pushTimer); pushTimer = null;
-  cloudState = 'sync'; renderAccount();
-  const { error } = await sb.from('village_records').upsert({ user_id:user.id, days:getDays(), gifts:allGifts(), phq:loadPhq(), updated_at:new Date().toISOString() });
-  cloudState = error ? 'error' : 'ok'; renderAccount();
-}
-function cloudSave(){ if (!sb || !user) return; clearTimeout(pushTimer); pushTimer = setTimeout(pushNow, 1200); }
-
-const SYNC_TXT = { ok:'✓ 계정에 저장돼 있어요', sync:'저장하는 중…', error:'저장하지 못했어요. 인터넷 연결을 확인해 주세요. 기록은 이 기기에 남아 있고, 다음에 다시 저장해요.', off:'' };
-function renderAccountEntry(){
-  $('#accLabel').textContent = user ? '내 계정 · 기록 저장 중' : '로그인 · 기록 지키기';
-  $('#startLogin').hidden = !sb || !!user;
-  $('#openAccount').classList.toggle('due', !!sb && !user);
-}
-function renderAccount(){
-  const b = $('#accBody');
-  if (user){
-    if (b.dataset.view === 'in'){ $('#accSync').textContent = SYNC_TXT[cloudState]; return; }
-    b.dataset.view = 'in';
-    b.innerHTML = `<p><b>${esc(user.email || '')}</b> 계정으로 로그인돼 있어요. 마을에서 남기는 기록은 자동으로 계정에 저장돼요.</p>
-      <p class="muted" id="accSync" role="status">${SYNC_TXT[cloudState]}</p>
-      <div class="row"><button type="button" class="btn" id="accOut">로그아웃</button><button type="button" class="btn primary" id="accSyncNow">지금 저장하기</button></div>
-      <p class="muted">로그아웃하면 이 기기에서는 기록이 지워져요. 계정에는 그대로 남아 있어서 다시 로그인하면 돌아와요.</p>
-      <section class="danger stack-s">
-        <h3>기록 지우기</h3>
-        <p class="muted">"내 기록 모두 지우기"는 계정과 이 기기의 기록을 전부 지워요. "계정 삭제"는 기록과 함께 계정까지 없애요. 지운 기록은 되돌릴 수 없어요.</p>
-        <div class="row"><button type="button" class="btn ghost" id="accWipe">내 기록 모두 지우기</button><button type="button" class="btn ghost" id="accDel">계정 삭제</button></div>
-        <p class="acc-msg" id="accMsg2" role="alert"></p>
-      </section>`;
-    return;
-  }
-  const up = accMode === 'up';
-  if (b.dataset.view === 'out-' + accMode) return;
-  b.dataset.view = 'out-' + accMode;
-  b.innerHTML = `<p>로그인하면 마음 날씨, 일기, 정기검진, 받은 선물이 계정에 저장돼요. 폰을 바꾸거나 브라우저 데이터를 지워도 다시 로그인하면 돌아와요.</p>
-    <div class="mode" role="group" aria-label="로그인 또는 가입">
-      <button type="button" class="chip" data-acc-mode="in" aria-pressed="${!up}">로그인</button>
-      <button type="button" class="chip" data-acc-mode="up" aria-pressed="${up}">처음이에요 (가입)</button>
-    </div>
-    <form id="accForm" class="stack-s" novalidate>
-      <label class="acc-f">이메일<input type="email" id="accEmail" autocomplete="email" inputmode="email" required></label>
-      <label class="acc-f">비밀번호 <span class="muted">6자 이상</span><input type="password" id="accPw" autocomplete="${up ? 'new-password' : 'current-password'}" minlength="6" required></label>
-      ${up ? `<div class="consent">
-        <p><b>개인정보 수집·이용 동의</b></p>
-        <ul>
-          <li>모으는 것: 이메일, 마을에서 남긴 기록(마음 날씨·감정·일기·주민과 나눈 이야기·정기검진 점수)</li>
-          <li>쓰는 곳: 기기를 바꿔도 내 기록을 이어서 보는 데에만 써요</li>
-          <li>보관 기간: 내가 기록을 지우거나 계정을 삭제할 때까지</li>
-          <li>마음 건강 기록은 민감한 정보예요. 내 기록은 나만 볼 수 있게 잠겨 있어요</li>
-        </ul>
-        <p class="muted">동의하지 않아도 로그인 없이 이 기기에서 계속 쓸 수 있어요.</p>
-        <label><input type="checkbox" id="accConsent"> 읽었고 동의해요</label>
-      </div>` : ''}
-      <p class="acc-msg" id="accMsg" role="alert"></p>
-      <div class="row"><button class="btn primary" type="submit" id="accGo">${up ? '가입하기' : '로그인'}</button></div>
-    </form>
-    <p class="muted">로그인하지 않아도 지금처럼 이 기기에 저장하며 쓸 수 있어요. 이 기기에 쌓인 기록은 처음 로그인할 때 계정으로 옮겨져요.</p>`;
-}
-const koErr = m =>
-  /invalid login/i.test(m) ? '이메일이나 비밀번호가 맞지 않아요.' :
-  /already (been )?registered/i.test(m) ? '이미 가입된 이메일이에요. "로그인"으로 들어와 주세요.' :
-  /not confirmed/i.test(m) ? '가입 확인 메일의 링크를 먼저 눌러 주세요.' :
-  /rate limit|too many/i.test(m) ? '시도가 너무 많아요. 잠시 뒤에 다시 해 주세요.' :
-  /password/i.test(m) ? '비밀번호는 6자 이상으로 만들어 주세요.' :
-  /email/i.test(m) ? '이메일 주소를 다시 확인해 주세요.' : '잠시 후 다시 시도해 주세요.';
-$('#accBody').addEventListener('click', async e => {
-  const b = e.target.closest('button'); if (!b || !sb) return;
-  if (b.dataset.accMode){ accMode = b.dataset.accMode; renderAccount(); $('#accEmail').focus({preventScroll:true}); return; }
-  if (b.id === 'accSyncNow') pushNow();
-  if (b.id === 'accOut'){ b.disabled = true; await pushNow(); await sb.auth.signOut(); clearLocal(); location.reload(); }
-  if (b.id === 'accWipe' || b.id === 'accDel'){
-    const msg = $('#accMsg2');
-    if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = b.id === 'accWipe' ? '정말 지울게요' : '정말 삭제할게요'; msg.textContent = '한 번 더 누르면 지워지고, 되돌릴 수 없어요.'; return; }
-    b.disabled = true; clearTimeout(pushTimer); pushTimer = null;
-    const { error } = b.id === 'accWipe' ? await sb.from('village_records').delete().eq('user_id', user.id) : await sb.rpc('delete_my_account');
-    if (error){ b.disabled = false; msg.textContent = '지우지 못했어요. 잠시 후 다시 시도해 주세요.'; return; }
-    if (b.id === 'accDel') await sb.auth.signOut();
-    clearLocal(); location.reload();
-  }
-});
-$('#accBody').addEventListener('submit', async e => {
-  e.preventDefault(); if (!sb) return;
-  const email = $('#accEmail').value.trim(), pw = $('#accPw').value, msg = $('#accMsg'), go = $('#accGo'), up = accMode === 'up';
-  msg.className = 'acc-msg';
-  if (!/^\S+@\S+\.\S+$/.test(email)){ msg.textContent = '이메일 주소를 적어 주세요.'; return; }
-  if (pw.length < 6){ msg.textContent = '비밀번호는 6자 이상이어야 해요.'; return; }
-  if (up && !$('#accConsent').checked){ msg.textContent = '가입하려면 개인정보 수집·이용에 동의해 주세요.'; return; }
-  go.disabled = true; msg.textContent = up ? '가입하는 중…' : '로그인하는 중…';
-  const { data, error } = up
-    ? await sb.auth.signUp({ email, password:pw, options:{ data:{ consent_at:new Date().toISOString() } } })
-    : await sb.auth.signInWithPassword({ email, password:pw });
-  go.disabled = false;
-  if (error){ msg.textContent = koErr(error.message || ''); return; }
-  if (up && !(data && data.session)){ msg.className = 'acc-msg ok'; msg.textContent = '가입 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 "로그인"으로 들어와 주세요.'; return; }
-  msg.className = 'acc-msg ok'; msg.textContent = '로그인했어요! 기록을 불러오는 중…';
-});
-function openAccount(){ renderAccount(); openModal($('#account')); }
-$('#openAccount').addEventListener('click', openAccount);
-$('#startLogin').addEventListener('click', openAccount);
-
-/* ---------- top menu (phones) ---------- */
-const menu = $('#menu'), menuBtn = $('#menuBtn'), mobileQ = matchMedia('(max-width:520px)');
-const MENU_SEEN = 'maeum-village-menu-seen';
-function menuSeen(){ try { return localStorage.getItem(MENU_SEEN) === '1'; } catch { return false; } }
-function markMenuSeen(){ try { localStorage.setItem(MENU_SEEN, '1'); } catch {} $('#coach').hidden = true; }
-function setMenu(open){ menu.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', String(open)); if (open) markMenuSeen(); }
-function maybeCoach(){ if (mobileQ.matches && !menuSeen()) $('#coach').hidden = false; }
-// A red dot shows what is waiting: the 2-weekly check-up, or today's diary once every villager has been visited.
-function updateMenuBadge(){
-  const today = getDays()[dkey()] || {};
-  const obsDue = phqDue(), diaryDue = state.started && state.lit >= 5 && !today.diary;
-  $('#openObs').classList.toggle('due', obsDue);
-  $('#openDiary').classList.toggle('due', diaryDue);
-  $('#menuDot').hidden = !(obsDue || diaryDue);
-}
-menuBtn.addEventListener('click', e => { e.stopPropagation(); setMenu(!menu.classList.contains('open')); });
-menu.addEventListener('click', e => { if (e.target.closest('button')) setMenu(false); });
-document.addEventListener('click', e => { if (menu.classList.contains('open') && !menu.contains(e.target) && !menuBtn.contains(e.target)) setMenu(false); });
-$('#coachOk').addEventListener('click', markMenuSeen);
-
 /* ---------- input ---------- */
-$('#startBtn').addEventListener('click', () => { bgMusic.autoStart(); state.started = true; $('#start').hidden = true; $('#homeBtn').hidden = false; updateHUD(); player.dir = 'up'; talk(villagers[0]); });
+$('#startBtn').addEventListener('click', () => { state.started = true; $('#start').hidden = true; $('#homeBtn').hidden = false; updateHUD(); player.dir = 'up'; talk(villagers[0]); });
 talkBtn.addEventListener('click', () => state.near && talk(state.near));
 function hold(btn,key){
   const on = e => { e.preventDefault(); input[key] = true; };
@@ -2785,7 +2251,6 @@ cv.addEventListener('pointerdown', e => {
 });
 const KEYMAP = { ArrowLeft:'left', a:'left', A:'left', ArrowRight:'right', d:'right', D:'right', ArrowUp:'up', w:'up', W:'up', ArrowDown:'down', s:'down', S:'down' };
 addEventListener('keydown', e => {
-  if (e.key === 'Escape' && menu.classList.contains('open')){ setMenu(false); menuBtn.focus({preventScroll:true}); return; }
   const m = openModalEl();
   if (m){ if (e.key === 'Escape') closeModal(m); return; }
   const isBtn = e.target instanceof HTMLButtonElement;
@@ -2797,7 +2262,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (KEYMAP[e.key]) input[KEYMAP[e.key]] = false; });
 addEventListener('blur', () => { input.left = input.right = input.up = input.down = false; });
 
-resize(); updateHUD(); cloudInit();
+resize(); updateHUD();
 requestAnimationFrame(frame);
 if (document.fonts && document.fonts.load) document.fonts.load('16px Jua').catch(()=>{});
 })();
