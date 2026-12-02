@@ -1,0 +1,2806 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>내 마음 마을 탐방</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Jua&display=swap">
+<style>
+:root{
+  /* Layout: storybook stage (canvas) on top; one ink-outlined card below switches between walking controls and dialogue */
+  --page:#e4eee8;
+  --panel:#fffdf8;
+  --ink:#34304a;
+  --ink-soft:#615d78;
+  --line:#d4cde0;
+  --leaf:#3d8457;
+  --lantern:#e9ad45;
+  --chip:#f0edf6;
+  --who:#f2a7b8;
+  --rain:#6f7fc0;
+  --sun:#e09a2c;
+  --f-quote:"Gowun Batang","Nanum Myeongjo","AppleMyungjo",serif;
+  --f-display:"Jua","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--page);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0;padding-inline:16px;padding-block:16px 28px}
+.wrap{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;margin:0;letter-spacing:.01em}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
+.brand h1{font-size:1.6rem;line-height:1.2}
+.brand p{margin:0;color:var(--ink-soft);font-size:.92rem}
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lights{display:flex;gap:5px;align-items:center;padding:4px 10px;border:2px solid var(--ink);border-radius:999px;background:var(--panel)}
+.lights .lab{font-family:var(--f-display);font-size:.85rem;margin-right:4px}
+.light{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:var(--chip);transition:background .4s, box-shadow .4s}
+.light.on{background:var(--lantern);box-shadow:0 0 8px var(--lantern)}
+
+.btn{font-family:var(--f-display);font-size:1.02rem;color:var(--ink);background:var(--panel);border:2.5px solid var(--ink);border-radius:12px;padding:8px 16px;box-shadow:0 3px 0 var(--ink);cursor:pointer;transition:transform .08s, box-shadow .08s;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{opacity:.5;cursor:default;transform:none;box-shadow:0 3px 0 var(--ink)}
+.btn.primary{background:var(--leaf);color:#fff}
+.btn.small{font-size:.9rem;padding:5px 12px}
+.btn.ghost{background:transparent;box-shadow:none;border-style:dashed}
+button:focus-visible{outline:3px solid var(--lantern);outline-offset:2px}
+
+.stage{position:relative;border:3px solid var(--ink);border-radius:20px;overflow:hidden;background:#cfe4ee;height:clamp(340px,62vh,580px);box-shadow:0 5px 0 var(--ink)}
+canvas{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+
+.start{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(52,48,74,.28)}
+.start-card{background:var(--panel);border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:20px 22px;max-width:440px;display:flex;flex-direction:column;gap:10px}
+.start-card h2{font-size:1.7rem;line-height:1.2}
+.start-card p{margin:0}
+.start-card ul{margin:0;padding-left:1.1em;color:var(--ink-soft);font-size:.92rem}
+
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:20px;padding:14px 18px;box-shadow:0 5px 0 var(--ink)}
+.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.controls .hint{margin:0;color:var(--ink-soft);font-size:.92rem;min-width:0;flex:1 1 220px}
+.pad{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.dpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,40px);gap:5px}
+.dpad .dir{padding:0;font-size:.95rem}
+.dpad .up{grid-column:2;grid-row:1}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}
+.pad .talk{align-self:stretch}
+
+.dialog{display:flex;flex-direction:column;gap:10px}
+.d-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.d-name{font-family:var(--f-display);font-size:1.1rem;background:var(--who);border:2.5px solid var(--ink);border-radius:999px;padding:1px 14px}
+.d-role{color:var(--ink-soft);font-size:.88rem}
+#dText{margin:0;font-size:1.08rem;min-height:3.2em;max-width:62ch;white-space:pre-line;cursor:default}
+#dChoices{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.choice{font-family:var(--f-body);font-size:1rem;text-align:left;color:var(--ink);background:var(--chip);border:2px solid var(--ink);border-radius:12px;padding:8px 14px;cursor:pointer;transition:background .15s, transform .08s}
+.choice:hover{background:#e4def0}
+.choice:active{transform:translateY(1px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--f-body);font-size:.98rem;color:var(--ink);background:var(--chip);border:2px solid var(--ink);border-radius:999px;padding:4px 14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--who);font-weight:700}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.d-foot{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
+#dBack{margin-right:auto}
+
+.ground{display:flex;justify-content:center;padding-block:8px}
+.g-dots{display:flex;gap:10px}
+.g-dot{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--ink);background:#fff}
+.g-dot.on{background:#8cc7c2}
+.sky{position:relative;height:96px;border:2px solid var(--ink);border-radius:14px;background:linear-gradient(#cfe6f2,#eef6f8);overflow:hidden;margin-bottom:4px}
+.cloud{position:absolute;top:22px;left:0;white-space:nowrap;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:6px 16px;font-size:.95rem;animation:drift 9s linear forwards}
+.cloud:nth-child(2n){top:50px;animation-duration:11s}
+@keyframes drift{from{transform:translateX(-100%);opacity:0}10%{opacity:1}85%{opacity:1}to{transform:translateX(120vw);opacity:0}}
+.body-ex{display:flex;flex-direction:column;align-items:center;gap:8px;padding-block:6px}
+.b-bar{width:min(320px,100%);height:16px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
+.b-bar span{display:block;height:100%;width:0}
+.b-bar .tense{background:#e9a58f}.b-bar .loose{background:#8cc7c2}
+.breath{display:flex;flex-direction:column;align-items:center;gap:6px;padding-block:6px}
+.orb{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 40% 35%, #e6f4f2, #8cc7c2);border:3px solid var(--ink);transform:scale(.55);transition-property:transform;transition-timing-function:ease-in-out}
+.orb.in{transform:scale(1)}
+.breath-label{margin:0;font-family:var(--f-display);font-size:1.05rem}
+
+.note{margin:0;color:var(--ink-soft);font-size:.85rem;text-align:center}
+
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(52,48,74,.45)}
+.modal-card{background:var(--panel);border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:20px 22px;width:100%;max-width:520px;max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.modal-card h2{font-size:1.4rem}
+.modal-card p{margin:0}
+.lines{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.lines li{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--chip);display:flex;flex-direction:column;gap:2px}
+.lines .k{font-family:var(--f-display);font-size:.9rem;color:var(--ink-soft);letter-spacing:.02em}
+.lines .num{font-family:var(--f-display);font-size:1.5rem;-webkit-user-select:all;user-select:all;font-variant-numeric:tabular-nums}
+.letter{background:#fff8ea;border:2px dashed var(--ink);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.letter .greet{font-family:var(--f-display);font-size:1.1rem}
+.letter .sign{text-align:right;color:var(--ink-soft)}
+.past{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none;font-size:.95rem}
+.past li{display:flex;gap:10px;border-bottom:1px dashed var(--line);padding-block:3px}
+.past .dt{font-variant-numeric:tabular-nums;color:var(--ink-soft);min-width:5.5em}
+.muted{color:var(--ink-soft);font-size:.9rem}
+.support{border:2.5px solid var(--ink);border-radius:14px;padding:10px 14px;background:#fdeee0}
+
+
+.stack{display:flex;flex-direction:column;gap:14px}
+.stack-s{display:flex;flex-direction:column;gap:8px}
+.chips.score{gap:6px}
+.chips.score .chip{min-width:2.6em;text-align:center;padding-inline:8px}
+.emo-groups{display:flex;flex-direction:column;gap:10px}
+.emo-group{display:flex;flex-direction:column;gap:5px}
+.emo-g{margin:0;font-family:var(--f-display);font-size:.9rem;color:var(--ink-soft)}
+.emo-group .chip{font-size:.95rem;padding:4px 13px}
+.emo-row{align-items:center}
+.emo-count{margin-right:auto;color:var(--ink-soft);font-size:.88rem}
+.other-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%}
+.other-row input{flex:1 1 200px;min-width:0;font:inherit;font-size:1rem;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:7px 10px}
+.other-row input:focus-visible,.free textarea:focus-visible{outline:3px solid var(--lantern);outline-offset:1px}
+.chip.other,.choice.other{border-style:dashed;background:#fffdf8}
+.free{display:flex;flex-direction:column;gap:8px}
+.free textarea{font:inherit;font-size:1rem;line-height:1.6;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;resize:vertical;min-height:84px}
+.free-note{margin:0;color:var(--ink-soft);font-size:.82rem}
+.said{margin:0;align-self:flex-end;max-width:85%;background:var(--chip);border:2px solid var(--ink);border-radius:14px 14px 4px 14px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#dExtra{display:flex;flex-direction:column}
+.scale-lab{display:flex;justify-content:space-between;color:var(--ink-soft);font-size:.85rem;margin-top:4px}
+.gift{background:#fff8ea;border:2px dashed var(--ink);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.gift.bread{background:#fdf0dc}.gift.bookmark{background:#f1eef9}
+.gift-head{display:flex;align-items:center;gap:12px}
+.gift-head svg{flex:none}
+.gift-from{margin:0;color:var(--ink-soft);font-size:.9rem}
+.gift-head h3{font-size:1.25rem}
+.quote{margin:0;padding-block:6px;display:flex;flex-direction:column;gap:6px}
+.quote p{margin:0;font-family:var(--f-quote);font-size:1.2rem;line-height:1.75;text-wrap:balance}
+.quote cite{font-style:normal;color:var(--ink-soft);font-size:.88rem;text-align:right}
+.gift-note{margin:0;border-top:1.5px dashed var(--line);padding-top:10px}
+.gift-tag{margin:0;color:var(--ink-soft);font-size:.8rem}
+.gift-list{display:flex;flex-direction:column;gap:8px}
+.gift-mini{display:flex;gap:10px;align-items:center;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--chip)}
+.gift-mini svg{flex:none;width:34px;height:26px}
+.gift-mini > div{min-width:0}
+.gift-mini p{margin:0}
+.gq{font-family:var(--f-quote)}
+.modal-card.wide{max-width:780px}
+.mode{display:flex;gap:8px;flex-wrap:wrap}
+.panel{border:2px solid var(--ink);border-radius:14px;padding:12px 14px;background:#fff;display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel h3{font-size:1.1rem}
+.panel p{margin:0}
+.panel.empty{background:var(--chip)}
+.sample-note{margin:0;background:#fdeee0;border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;font-size:.92rem}
+.fc{background:#eef0f8;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.fc-t{font-family:var(--f-display);font-size:1.02rem}
+.umb{color:var(--ink-soft)}
+.umb b{color:var(--ink);font-weight:400;font-family:var(--f-display);margin-right:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.find{background:var(--chip);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.find .by{align-self:flex-start;font-family:var(--f-display);font-size:.85rem;border:2px solid var(--ink);border-radius:999px;padding:0 10px;background:#fffdf8}
+.find .q{color:var(--ink-soft);font-size:.92rem}
+.cal-wrap{overflow-x:auto}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal-h{text-align:center;font-size:.8rem;color:var(--ink-soft)}
+.cal{border-radius:8px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-variant-numeric:tabular-nums}
+.cal.pad{visibility:hidden}
+.cal.none{border:1.5px dashed var(--line)}
+.cal.sun{background:#fbe9c6}.cal.mid{background:#eef0e6}.cal.rain{background:#dfe3f3}
+.cd{font-size:.72rem;color:var(--ink-soft);line-height:1}
+.cs{font-size:.8rem;line-height:1}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:14px;height:10px;border-radius:3px}
+.rainsw{background:var(--rain)}.sunsw{background:var(--sun)}
+.dotsw{width:10px;height:10px;border-radius:50%;background:var(--rain)}
+.linesw{height:3px;background:var(--ink)}
+.legend-line{font-size:.82rem}
+.svg-wrap{overflow-x:auto}
+.svg-wrap svg{width:100%;min-width:480px;height:auto;display:block}
+.gl{stroke:var(--line);stroke-width:1}
+.ax{fill:var(--ink-soft);font-size:12px;font-family:var(--f-body)}
+.ma{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.dot{fill:var(--rain);stroke:#fff;stroke-width:2}
+.div-chart{display:flex;flex-direction:column;gap:6px}
+.drow{display:grid;grid-template-columns:minmax(70px,8.5em) 1fr 1fr;align-items:center;gap:4px;font-size:.9rem}
+.dl{min-width:0;overflow-wrap:anywhere}
+.tl,.tr{display:flex;align-items:center;gap:6px;height:16px}
+.tl{justify-content:flex-end;border-right:1.5px solid var(--ink-soft);padding-right:2px}
+.tr{padding-left:2px}
+.bar{display:block;height:14px;min-width:0}
+.bar.rain{background:var(--rain);border-radius:4px 0 0 4px}
+.tr .bar.sun{border-radius:0 4px 4px 0}
+.bar.sun{background:var(--sun)}
+.num{font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--ink-soft);flex:none}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.wd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end}
+.wdc{display:flex;flex-direction:column;align-items:center;gap:4px}
+.wdt{height:110px;width:100%;max-width:30px;display:flex;align-items:flex-end;border-bottom:1.5px solid var(--ink-soft)}
+.wdb{display:block;width:100%;background:var(--rain);border-radius:4px 4px 0 0}
+.wdl{font-size:.85rem}
+.hb{display:flex;flex-direction:column;gap:8px}
+.hrow{display:grid;grid-template-columns:6.5em 1fr 3.4em;align-items:center;gap:8px;font-size:.9rem}
+.ht{display:block;height:14px;background:var(--chip);border-radius:4px;overflow:hidden}
+.hrow .bar.rain,.recipe .bar.sun{border-radius:4px}
+.recipe{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:8px}
+.recipe li{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr auto;align-items:center;gap:10px;font-size:.92rem}
+.sub{margin:4px 0 0;font-family:var(--f-display);font-size:.98rem}
+.tag{border:2px solid var(--ink);border-radius:999px;padding:2px 12px;background:var(--chip);font-size:.92rem}
+.tag b{font-weight:400;font-family:var(--f-display)}
+@media (max-width:520px){ .recipe li{grid-template-columns:1fr auto} .recipe .ht{grid-column:1/-1;grid-row:2} }
+
+.btn.rest{background:#e6f4f2}
+.diary{border-top:2px dashed var(--line);padding-top:14px}
+#diaryBody .diary{border-top:none;padding-top:0}
+#diaryBody .diary h3{font-size:1.4rem}
+.diary h3{font-size:1.2rem}
+.diary p{margin:0}
+.diary .chip{font-size:.9rem;padding:3px 12px}
+.diary textarea{font-family:var(--f-quote);font-size:1.02rem;line-height:1.8;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;resize:vertical;min-height:150px;width:100%}
+.diary textarea:focus-visible{outline:3px solid var(--lantern);outline-offset:1px}
+.diary-row{align-items:center}
+.diary .diary-why{font-size:.82rem;line-height:1.5;color:var(--ink-soft);padding-left:calc(1.6em + 8px)}
+.diary .diary-for{font-size:.86rem;line-height:1.5;color:var(--leaf);padding-left:calc(1.6em + 8px)}
+.diary .diary-why b{font-weight:400;font-family:var(--f-display)}
+.diary-q{display:flex;flex-direction:column;gap:6px;padding-block:4px}
+.diary-q label{font-family:var(--f-display);font-size:1.02rem;display:flex;gap:8px;align-items:baseline}
+.diary-q .qn{flex:none;width:1.6em;height:1.6em;border:2px solid var(--ink);border-radius:50%;display:inline-grid;place-items:center;font-size:.85rem;background:var(--who)}
+.diary input{font:inherit;font-size:1rem;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;width:100%}
+.diary input:focus-visible{outline:3px solid var(--lantern);outline-offset:1px}
+.diary .diary-q textarea{min-height:84px;font-family:var(--f-body);line-height:1.6}
+.diary-reply{background:#fff8ea;border:2px dashed var(--ink);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.diary-reply .k{font-family:var(--f-display);font-size:.9rem;color:var(--ink-soft)}
+.diary-reply .rt{white-space:pre-wrap}
+.diary-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.diary-list li{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:#fff;display:flex;flex-direction:column;gap:4px}
+.diary-list p{margin:0}
+.diary-txt{white-space:pre-wrap;font-family:var(--f-quote)}
+.btn.music[aria-pressed="true"]{background:#fbe9c6}
+.rest-breath{display:flex;flex-direction:column;align-items:center;gap:10px;padding-block:8px}
+.rest-orb{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 40% 35%, #e6f4f2, #8cc7c2);border:3px solid var(--ink);transform:scale(.55);animation:restBreath 10s ease-in-out infinite}
+@keyframes restBreath{0%{transform:scale(.55)}40%{transform:scale(1)}100%{transform:scale(.55)}}
+
+@media (prefers-reduced-motion: reduce){
+  .rest-orb{animation:none;transform:scale(.8)}
+  .orb,.light,.btn,.choice{transition:none}
+  .cloud{animation-duration:3s}
+}
+.phq-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.phq-list li{display:flex;flex-direction:column;gap:6px;padding-bottom:12px;border-bottom:1.5px dashed var(--line)}
+.phq-list li:last-child{border-bottom:none}
+.phq-q{margin:0}
+.phq-q b{font-family:var(--f-display);font-weight:400;margin-right:4px}
+.phq-list .chip{font-size:.92rem;padding:4px 12px}
+.phq-total{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.phq-total .big{font-family:var(--f-display);font-size:2.2rem;line-height:1;font-variant-numeric:tabular-nums}
+.phq-band{font-family:var(--f-display);font-size:1.1rem;border:2px solid var(--ink);border-radius:999px;padding:1px 12px;background:var(--chip)}
+.phq-due{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.phq-due p{flex:1 1 220px}
+
+/* start card must never be clipped by the stage: scroll inside it if needed, and slim it down on phones */
+.start{display:flex;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.start-card{margin:auto}
+.start-short{display:none}
+@media (max-width:520px), (max-height:700px){
+  /* on phones the stage is too short for the card: cover the whole screen instead so the start button is always reachable */
+  .start{position:fixed;inset:0;z-index:15;padding:16px 12px calc(16px + env(safe-area-inset-bottom,0px));background:rgba(52,48,74,.45)}
+  .start-card{padding:14px 16px;gap:8px}
+  .start-card h2{font-size:1.35rem}
+  .start-card p{font-size:.92rem;line-height:1.5}
+  .start-card ul{display:none}
+  .start-card .start-short{display:block;font-size:.85rem}
+  .start-card .btn{width:100%}
+}
+/* account (login + cloud save) */
+.acc-f{display:flex;flex-direction:column;gap:4px;font-family:var(--f-display);font-size:.95rem}
+.acc-f input{font:inherit;font-family:var(--f-body);font-size:1rem;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 12px}
+.acc-f input:focus-visible{outline:3px solid var(--lantern);outline-offset:1px}
+.consent{background:var(--chip);border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:.88rem;line-height:1.5;display:flex;flex-direction:column;gap:6px}
+.consent p{margin:0}
+.consent ul{margin:0;padding-left:1.1em}
+.consent label{display:flex;gap:8px;align-items:center;font-family:var(--f-display);font-size:.98rem}
+.consent input{width:20px;height:20px;accent-color:var(--leaf)}
+.acc-msg{margin:0;min-height:1.2em;font-size:.9rem;color:#b0453a}
+.acc-msg.ok{color:var(--leaf)}
+.danger{border-top:2px dashed var(--line);padding-top:12px}
+.danger h3{font-size:1.05rem}
+
+/* top menu: inline buttons on wide screens, one "☰ 메뉴" on phones */
+.top{position:relative}
+.menu{display:contents}
+#menuBtn,.md{display:none}
+.menu-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e8806c;border:1.5px solid var(--ink);margin-left:6px;vertical-align:middle}
+.btn.due .ml::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#e8806c;border:1.5px solid var(--ink);margin-left:6px;vertical-align:middle}
+.coach{position:absolute;right:0;top:100%;margin-top:10px;z-index:16;max-width:290px;background:#fff8ea;border:2.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.coach p{margin:0;font-size:.92rem;line-height:1.5}
+@media (max-width:520px){
+  .brand h1{font-size:1.35rem}
+  .brand p{display:none}
+  .pad{width:100%}
+  .pad .talk{flex:1}
+  .hud{width:100%;flex-wrap:nowrap}
+  .lights .lab{display:none}
+  #menuBtn{display:inline-block;margin-left:auto;white-space:nowrap}
+  #openHelp{white-space:nowrap}
+  .menu{display:none;position:absolute;left:0;right:0;top:100%;margin-top:10px;z-index:15;background:var(--panel);border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);padding:10px;flex-direction:column;gap:8px}
+  .menu.open{display:flex}
+  .menu .btn{width:100%;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+  .md{display:block;font-family:var(--f-body);font-size:.82rem;line-height:1.4;color:var(--ink-soft)}
+  .stage{height:clamp(260px,44vh,420px)}
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>내 마음 마을 탐방</h1>
+      <p>마을 주민들과 이야기하며 오늘의 마음을 살펴보는 산책</p>
+    </div>
+    <div class="hud">
+      <div class="lights" id="lights" aria-label="켜진 마을 불빛">
+        <span class="lab">마을 불빛</span>
+        <span class="light"></span><span class="light"></span><span class="light"></span><span class="light"></span><span class="light"></span>
+      </div>
+      <div class="menu" id="menu">
+        <button class="btn small" id="openObs" type="button"><span class="ml">관측소</span><span class="md">내 마음 통계와 2주마다 마음 정기검진</span></button>
+        <button class="btn small" id="openDiary" type="button"><span class="ml">일기 쓰기</span><span class="md">오늘 하루를 짧은 질문으로 돌아보기</span></button>
+        <button class="btn small" id="openJournal" type="button"><span class="ml">마음 수첩</span><span class="md">지금까지의 기록, 일기, 받은 선물</span></button>
+        <button class="btn small" id="openAccount" type="button" data-cloud hidden><span class="ml" id="accLabel">로그인 · 기록 지키기</span><span class="md">기록을 계정에 안전하게 저장</span></button>
+        <button class="btn small rest" id="restBtn" type="button"><span class="ml">쉬어가기</span><span class="md">잠깐 멈추고 숨 고르기</span></button>
+        <button class="btn small music" id="musicBtn" type="button" aria-pressed="false">♪ 음악 켜기</button>
+        <button class="btn small ghost" id="homeBtn" type="button" hidden>⌂ 처음 화면</button>
+      </div>
+      <button class="btn small" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">☰ 메뉴<span class="menu-dot" id="menuDot" hidden></span></button>
+      <button class="btn small ghost" id="openHelp" type="button">도움이 필요할 때</button>
+    </div>
+    <div class="coach" id="coach" hidden role="status">
+      <p>관측소, 오늘의 일기, 마음 수첩은 <b>☰ 메뉴</b> 안에 있어요. 메뉴에 빨간 점이 보이면 할 일이 생긴 거예요.</p>
+      <div class="row"><button class="btn small primary" id="coachOk" type="button">알겠어요</button></div>
+    </div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="cv" role="img" aria-label="위에서 내려다본 마을 지도. 큰길과 갈래길을 아래 버튼이나 키보드로 걸어요."></canvas>
+    <div class="start" id="start">
+      <div class="start-card">
+        <h2>내 마음 마을 탐방</h2>
+        <p>매일 들러서 마음 날씨를 기록하는 마을이에요. 몽이네 우체국에서 오늘 기분을, 도담네 빵집에서 오늘 있었던 일을 기록해요. 기록이 쌓이면 마음 기상관측소에서 내 마음이 언제, 누구와 있을 때 흐려지는지 보여줘요.</p>
+        <ul>
+          <li>방향키(↑ ↓ ← →), 아래 버튼, 또는 화면을 눌러 걸어요</li>
+          <li>큰길을 따라 위로 올라가며 왼쪽·오른쪽 갈래길로 들어가 보세요</li>
+          <li>주민 가까이에서 스페이스나 "집에 들어가기" 버튼을 눌러요</li>
+          <li>주민의 집에서 나올 때 편지, 빵, 책갈피를 선물로 받아요</li>
+          <li>입구 옆 관측소나 위쪽 "관측소" 버튼으로 통계를 볼 수 있어요</li>
+          <li>잔잔한 배경음악이 흘러요. 위쪽 "♪" 버튼으로 켜고 끌 수 있어요</li>
+        </ul>
+        <p class="muted start-short">아래 화살표 버튼이나 화면을 눌러 걷고, 주민 가까이에서 "집에 들어가기"를 눌러요. 관측소와 일기는 위쪽 ☰ 메뉴에 있어요.</p>
+        <button class="btn" id="startLogin" type="button" data-cloud hidden>로그인하고 기록 지키기</button>
+        <button class="btn primary" id="startBtn" type="button">탐방 시작</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="card controls" id="controls" aria-label="걷기 조작">
+    <p class="hint" id="hint">큰길을 따라 위로 걸어가 보세요.</p>
+    <div class="pad">
+      <div class="dpad">
+        <button class="btn dir up" id="upBtn" type="button" aria-label="위로 걷기">▲</button>
+        <button class="btn dir left" id="leftBtn" type="button" aria-label="왼쪽으로 걷기">◀</button>
+        <button class="btn dir down" id="downBtn" type="button" aria-label="아래로 걷기">▼</button>
+        <button class="btn dir right" id="rightBtn" type="button" aria-label="오른쪽으로 걷기">▶</button>
+      </div>
+      <button class="btn primary talk" id="talkBtn" type="button" disabled>주민에게 다가가 보세요</button>
+    </div>
+  </section>
+
+  <section class="card dialog" id="dialog" hidden aria-live="polite">
+    <div class="d-head"><span class="d-name" id="dName"></span><span class="d-role" id="dRole"></span></div>
+    <p id="dText"></p>
+    <div id="dExtra"></div>
+    <div id="dChoices"></div>
+    <div class="d-foot"><button class="btn ghost small" id="dBack" type="button" hidden>← 이전으로</button><button class="btn" id="dNext" type="button" hidden>다음</button></div>
+  </section>
+
+  <p class="note">이 게임은 마음을 돌아보는 연습이에요. 우울증을 진단하거나 전문 상담·치료를 대신하지 않아요.</p>
+</div>
+
+<div class="modal" id="safety" hidden role="dialog" aria-modal="true" aria-labelledby="safetyTitle">
+  <div class="modal-card">
+    <h2 id="safetyTitle">혼자 견디지 않아도 돼요</h2>
+    <p>지금 마음이 많이 무겁다면, 이야기를 들어줄 사람이 있어요. 24시간 연결돼요.</p>
+    <ul class="lines">
+      <li><span class="k">자살예방 상담전화</span><span class="num">109</span></li>
+      <li><span class="k">정신건강 위기상담</span><span class="num">1577-0199</span></li>
+      <li><span class="k">지금 위험하다면</span><span class="num">119</span></li>
+    </ul>
+    <p class="muted">전화가 어렵다면 믿을 수 있는 사람에게 "나 요즘 많이 힘들어" 한 줄만 보내도 괜찮아요.</p>
+    <div class="row"><button class="btn primary close" type="button" data-close>알겠어요</button></div>
+  </div>
+</div>
+
+<div class="modal" id="rest" hidden role="dialog" aria-modal="true" aria-labelledby="restTitle">
+  <div class="modal-card">
+    <div id="restPause" class="stack-s">
+      <h2 id="restTitle">잠깐 쉬어 가자</h2>
+      <p>걷던 자리는 그대로 멈춰 있어. 지금까지 적은 마음은 다 저장돼 있으니까 서두르지 않아도 돼.</p>
+      <div class="rest-breath" aria-hidden="true">
+        <div class="rest-orb"></div>
+        <p class="breath-label" id="restLabel">천천히 들이쉬고</p>
+      </div>
+      <div class="row">
+        <button class="btn" type="button" id="restEnd">오늘은 여기까지</button>
+        <button class="btn primary" type="button" id="restResume" data-close>다시 걷기</button>
+      </div>
+    </div>
+    <div id="restBye" class="stack-s" hidden>
+      <h2>오늘은 여기까지도 충분해</h2>
+      <p>여기까지 와준 것만으로도 오늘 마음을 잘 챙긴 거야. 적어둔 마음은 수첩에 잘 남아 있어.</p>
+      <p class="muted">다시 걷고 싶어지면 언제든 마을에서 이어 걸으면 돼.</p>
+      <div class="row">
+        <button class="btn" type="button" id="restJournal">마음 수첩 보기</button>
+        <button class="btn primary" type="button" id="restClose" data-close>닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="phq" hidden role="dialog" aria-modal="true" aria-labelledby="phqTitle">
+  <div class="modal-card wide">
+    <h2 id="phqTitle">마음 정기검진</h2>
+    <div id="phqBody" class="stack"></div>
+    <div class="row" id="phqFoot"></div>
+  </div>
+</div>
+
+<div class="modal" id="gift" hidden role="dialog" aria-modal="true" aria-label="받은 선물">
+  <div class="modal-card">
+    <div id="giftBody"></div>
+    <div class="row"><button class="btn primary close" type="button" data-close>소중히 간직할게</button></div>
+  </div>
+</div>
+
+<div class="modal" id="obs" hidden role="dialog" aria-modal="true" aria-labelledby="obsTitle">
+  <div class="modal-card wide">
+    <h2 id="obsTitle">마음 기상관측소</h2>
+    <div id="obsBody" class="stack"></div>
+    <div class="row"><button class="btn close" type="button" data-close>닫기</button></div>
+  </div>
+</div>
+
+<div class="modal" id="journal" hidden role="dialog" aria-modal="true" aria-labelledby="journalTitle">
+  <div class="modal-card">
+    <h2 id="journalTitle">마음 수첩</h2>
+    <div id="journalBody"></div>
+    <div class="row"><button class="btn close" type="button" data-close>닫기</button></div>
+  </div>
+</div>
+
+<div class="modal" id="letter" hidden role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+  <div class="modal-card">
+    <h2 id="letterTitle">마음 우체통</h2>
+    <div id="letterBody"></div>
+    <div class="row">
+      <button class="btn" type="button" id="restartBtn">처음부터 다시 걷기</button>
+      <button class="btn close" type="button" data-close>닫기</button>
+      <button class="btn primary" type="button" id="toDiary">다음 · 오늘의 일기 쓰기 →</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="account" hidden role="dialog" aria-modal="true" aria-labelledby="accTitle">
+  <div class="modal-card">
+    <h2 id="accTitle">기록 저장 · 내 계정</h2>
+    <div id="accBody" class="stack"></div>
+    <div class="row"><button class="btn close" type="button" data-close>닫기</button></div>
+  </div>
+</div>
+
+<div class="modal" id="diaryModal" hidden role="dialog" aria-modal="true" aria-labelledby="diaryTitle">
+  <div class="modal-card">
+    <div id="diaryBody"></div>
+    <div class="row"><button class="btn close" type="button" data-close>닫기</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const cv = $('#cv'), ctx = cv.getContext('2d');
+const VH = 560, WORLD_W = 1200, WORLD_H = 2420, ROAD_X = 600;
+let VW = 800, scale = 1, dpr = 1, camX = 0, camY = 0;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    r = Math.min(typeof r === 'number' ? r : 6, w / 2, h / 2);
+    this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r);
+    this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+  };
+}
+
+/* ---------- data ---------- */
+const WEATHERS = [
+  { label:'맑음', desc:'기분이 가볍고 좋아', grass:[168,214,146], gloom:0, rain:0, fog:0, sun:1, cloud:.35, heavy:false,
+    reply:'맑은 날이구나! 그 맑음이 어디서 왔는지도 오늘 같이 찾아보자.' },
+  { label:'구름 조금', desc:'그럭저럭 괜찮은데 살짝 신경 쓰이는 게 있어', grass:[160,204,146], gloom:.05, rain:0, fog:0, sun:.6, cloud:1, heavy:false,
+    reply:'해도 있고 구름도 있는 날이네. 그런 날도 충분히 괜찮아.' },
+  { label:'비', desc:'마음이 가라앉고 우울해', grass:[132,170,142], gloom:.18, rain:.6, fog:0, sun:0, cloud:1, heavy:true,
+    reply:'비가 오는 날이구나. 비 오는 날엔 천천히 걸어도 돼. 우산은 내가 같이 써줄게.' },
+  { label:'천둥번개', desc:'감정이 요동치고 많이 힘들어', grass:[108,140,122], gloom:.32, rain:1, fog:0, sun:0, cloud:1, heavy:true,
+    reply:'많이 요란한 날이구나. 그런 날에 여기까지 와준 것만으로도 큰일 한 거야.' },
+  { label:'안개', desc:'내 기분이 어떤지 잘 모르겠어', grass:[172,192,172], gloom:.08, rain:0, fog:.8, sun:.15, cloud:.3, heavy:true,
+    reply:'잘 모르겠는 날도 있어. 안개 속에서도 한 걸음씩 걸으면 길이 조금씩 보여.' },
+];
+const DEFAULT_ENV = { grass:[164,210,148], gloom:0, rain:0, fog:0, sun:.5, cloud:.5 };
+const EMO_GROUPS = [
+  { label:'가라앉는 마음', tag:'슬픔', items:['슬픔','우울함','외로움','허무함','서운함','그리움'] },
+  { label:'지친 마음', tag:'지침', items:['지침','무기력','무감각','버거움'] },
+  { label:'불안한 마음', tag:'불안', items:['불안','걱정','막막함','초조함','두려움'] },
+  { label:'화나는 마음', tag:'답답함', items:['짜증','답답함','억울함','화남'] },
+  { label:'나를 향한 마음', tag:'자책', items:['자책','죄책감','수치심','후회'] },
+  { label:'괜찮은 마음', tag:'평온', items:['평온','안도','감사','뿌듯함','설렘','기쁨','편안함'] },
+];
+const EMOTIONS = EMO_GROUPS.flatMap(g => g.items);
+const emoGroup = e => EMO_GROUPS.find(g => g.items.includes(e));
+const emoTags = e => { const g = emoGroup(e); return g ? [e, g.tag] : [e]; };
+const THOUGHTS = [
+  { text:'나는 뭘 해도 안 돼', habit:'지나친 일반화', explain:'한두 번 있었던 일을 모든 일로 넓혀서 보는 습관이야.',
+    alts:['이번엔 잘 안 됐지만, 모든 일이 그런 건 아니야','요즘 지쳐서 평소만큼 힘이 안 나는 거야','잘 해낸 일도 분명 있었어'] },
+  { text:'다들 나를 귀찮아할 거야', habit:'독심술', explain:'다른 사람의 마음을 확인하지 않고 짐작만으로 결론 내리는 습관이야.',
+    alts:['아직 물어보지 않았으니 확실하지 않아','나를 반겨준 사람도 있었어','내가 지쳐서 그렇게 느껴지는 걸 수도 있어'] },
+  { text:'앞으로도 계속 이럴 거야', habit:'미래 예언', explain:'지금의 기분으로 앞날까지 정해버리는 습관이야.',
+    alts:['마음 날씨는 지금까지도 계속 바뀌어 왔어','앞일은 아직 아무도 몰라','오늘 하루만 생각해도 괜찮아'] },
+  { text:'다 내 잘못이야', habit:'개인화', explain:'여러 이유가 얽힌 일을 전부 내 탓으로 돌리는 습관이야.',
+    alts:['내 몫도 있지만 다른 이유들도 있었어','실수했다고 내가 나쁜 사람이 되는 건 아니야','친구였다면 전부 그 애 탓이라고 하진 않았을 거야'] },
+];
+const KINDS = ['그동안 정말 애썼어','지금은 쉬어도 괜찮아','그건 네 잘못이 아니야','천천히 가도 돼','말없이 옆에 있어줄 것 같아'];
+
+/* ---------- map ---------- */
+const BRANCHES = [
+  { id:'dodam',  y:1850, side:-1, cx:250, place:'빵집' },
+  { id:'soso',   y:1450, side: 1, cx:950, place:'도서관' },
+  { id:'gasi',   y:1050, side:-1, cx:250, place:'정원' },
+  { id:'neurim', y: 650, side: 1, cx:950, place:'호숫가' },
+];
+const brOf = id => BRANCHES.find(b => b.id === id);
+function onBranch(id, extra){
+  const b = brOf(id), x = b.cx + b.side*40, y = b.y + 8;
+  return Object.assign({ x, y, stand:{ x:x - b.side*58, y }, branch:b, place:b.place }, extra);
+}
+const villagers = [
+  { id:'mong', name:'몽이', role:'우체부 토끼', place:'마을 입구', x:690, y:2250, stand:{x:632,y:2262}, color:'#f6b9c4', ph:0, draw:drawRabbit,
+    bye:'그래, 조심히 걸어! 우체통에서 보자.', script:mongScript },
+  onBranch('dodam', { id:'dodam', name:'도담', role:'빵집 곰', color:'#e9c49a', ph:1.3, draw:drawBear,
+    bye:'빵 냄새 맡고 가! 언제든 들러.', script:dodamScript }),
+  onBranch('soso', { id:'soso', name:'소소', role:'도서관 부엉이', color:'#c9c1e6', ph:2.1, draw:drawOwl,
+    bye:'쉿… 책갈피는 잘 꽂혀 있어. 또 와.', script:sosoScript }),
+  onBranch('gasi', { id:'gasi', name:'가시', role:'정원사 고슴도치', color:'#bfe0b5', ph:.7, draw:drawHedgehog,
+    bye:'꽃들한테 인사 전해줄게!', script:gasiScript }),
+  onBranch('neurim', { id:'neurim', name:'느림', role:'호숫가 거북', color:'#a9dbd6', ph:2.6, draw:drawTurtle,
+    bye:'…천천히 가. 서두를 거 없어.', script:neurimScript }),
+];
+const postbox = { id:'post', name:'마음 우체통', role:'', x:600, y:196, stand:{x:600,y:258} };
+const obs = { id:'obs', name:'마음 기상관측소', role:'', x:505, y:2196, stand:{x:520,y:2246} };
+const targets = [...villagers, postbox, obs];
+
+const WALK = [
+  { x1:568, x2:632, y1:150,  y2:2372, r:22 },
+  { x1:460, x2:740, y1:2190, y2:2372, r:44 },
+  { x1:460, x2:740, y1:140,  y2:292,  r:44 },
+];
+BRANCHES.forEach(b => {
+  WALK.push(b.side < 0 ? { x1:300, x2:600, y1:b.y-24, y2:b.y+24, r:22 } : { x1:600, x2:900, y1:b.y-24, y2:b.y+24, r:22 });
+  WALK.push({ x1:b.cx-100, x2:b.cx+100, y1:b.y-48, y2:b.y+60, r:44 });
+});
+const walkable = (x,y) => WALK.some(r => x >= r.x1 && x <= r.x2 && y >= r.y1 && y <= r.y2);
+function snapWalk(x,y){
+  let best = null, bd = Infinity;
+  for (const r of WALK){ const px = Math.min(r.x2, Math.max(r.x1, x)), py = Math.min(r.y2, Math.max(r.y1, y)); const d = (px-x)**2 + (py-y)**2; if (d < bd){ bd = d; best = { x:px, y:py }; } }
+  return best;
+}
+function branchOf(p){
+  if (Math.abs(p.x - ROAD_X) <= 40) return null;
+  return BRANCHES.find(b => Math.abs(p.y - b.y) <= 64 && (b.side < 0 ? p.x < ROAD_X - 40 : p.x > ROAD_X + 40)) || null;
+}
+function route(to){
+  const from = { x:player.x, y:player.y }, a = branchOf(from), b = branchOf(to), pts = [];
+  if (a && a !== b){ pts.push({ x:from.x, y:a.y }, { x:ROAD_X, y:a.y }); }
+  else if (!a && Math.abs(from.x - ROAD_X) > 30 && (b || Math.abs(to.y - from.y) > 120)) pts.push({ x:ROAD_X, y:from.y });
+  if (b && a !== b){ pts.push({ x:ROAD_X, y:b.y }, { x:to.x, y:b.y }); }
+  else if (!b){ const ly = pts.length ? pts[pts.length-1].y : from.y; if (Math.abs(to.x - ROAD_X) > 30 && Math.abs(to.y - ly) > 120) pts.push({ x:ROAD_X, y:to.y }); }
+  pts.push(to);
+  return pts;
+}
+
+/* ---------- state ---------- */
+const player = { x:600, y:2320, facing:1, dir:'up' };
+const input = { left:false, right:false, up:false, down:false };
+const state = { started:false, talking:false, moving:false, path:[], pending:null, near:null, target:null,
+  inside:null, fadeA:0, fadeTo:0, fadeRes:null, weather:null, lit:0, bloom:0, bloomT:0, env:{ ...DEFAULT_ENV, grass:[...DEFAULT_ENV.grass] } };
+let J = freshJournal();
+let visitId = Date.now();
+function freshJournal(){ return { notes:[], weather:null, score:null, sleep:null, low:null, high:null, gifts:{}, emotions:[], action:null, thought:null, habit:null, reframe:null, kind:null, kindSelf:null, breathed:null, safety:false }; }
+
+/* ---------- scenery ---------- */
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const rnd = mulberry32(11);
+const FCOL = ['#f6a6b2','#ffd36e','#ffffff','#b9a7e8','#f7b98a'];
+const inR = (x,y,r) => x >= r.x1 && x <= r.x2 && y >= r.y1 && y <= r.y2;
+const KEEP = [
+  { x1:410, x2:610, y1:2020, y2:2200 },
+  ...WALK.map(r => ({ x1:r.x1-46, x2:r.x2+46, y1:r.y1-34, y2:r.y2+70 })),
+  { x1:620, x2:780, y1:2060, y2:2200 },
+  ...BRANCHES.map(b => ({ x1:b.cx-170, x2:b.cx+170, y1:b.y-220, y2:b.y-30 })),
+  { x1:420, x2:780, y1:60, y2:300 },
+];
+const trees = [];
+for (let i=0; i<3000 && trees.length<150; i++){
+  const x = -60 + rnd()*(WORLD_W+120), y = 70 + rnd()*(WORLD_H-20);
+  if (KEEP.some(r => inR(x,y,r))) continue;
+  if (trees.some(t => (t.x-x)**2 + (t.y-y)**2 < 62*62)) continue;
+  trees.push({ type:'tree', x, y, s:.75 + rnd()*.4, kind: rnd() < .3 ? 1 : 0 });
+}
+const flowers = [];
+for (let i=0; i<2000 && flowers.length<520; i++){
+  const x = rnd()*WORLD_W, y = 60 + rnd()*WORLD_H;
+  if (WALK.some(r => inR(x,y,{ x1:r.x1-14, x2:r.x2+14, y1:r.y1-14, y2:r.y2+14 }))) continue;
+  flowers.push({ x, y, c:FCOL[i%FCOL.length], s:2 + rnd()*1.5, ph:rnd()*6 });
+}
+const tufts = []; for (let i=0;i<700;i++){ const x = rnd()*WORLD_W, y = 40 + rnd()*WORLD_H; if (!walkable(x,y)) tufts.push({ x, y, h:4 + rnd()*4 }); }
+const puddles = []; for (let i=0;i<34;i++){ const r = WALK[i % WALK.length]; puddles.push({ x:r.x1+16 + rnd()*(r.x2-r.x1-32), y:r.y1+10 + rnd()*(r.y2-r.y1-20), rx:10 + rnd()*14 }); }
+const gb = brOf('gasi'), nb = brOf('neurim');
+const gardenSpots = []; for (let i=0;i<27;i++) gardenSpots.push({ x:gb.cx-150 + (i%9)*12.5 + rnd()*3, y:gb.y-126 + Math.floor(i/9)*22 + rnd()*5, c:FCOL[(i*3)%FCOL.length] });
+const cloudShadows = []; for (let i=0;i<6;i++) cloudShadows.push({ x:rnd()*WORLD_W, y:rnd()*WORLD_H, rx:160 + rnd()*120, ry:70 + rnd()*40, v:10 + rnd()*8 });
+const drops = []; for (let i=0;i<170;i++) drops.push({ x:rnd()*1400, y:rnd()*VH, l:8 + rnd()*8, v:420 + rnd()*200 });
+const fogs = []; for (let i=0;i<8;i++) fogs.push({ x:rnd()*1400, y:rnd()*VH, rx:170 + rnd()*120, ry:50 + rnd()*30, v:8 + rnd()*10 });
+
+const props = [
+  ...trees,
+  { type:'house', x:700, y:2186, o:{ wall:'#f6dde2', roof:'#d98a9a', sign:'몽이네 우체국', v:villagers[0] } },
+  { type:'sign', x:520, y:2372, text:'내 마음 마을' },
+  { type:'lantern', x:452, y:2300, v:villagers[0] },
+  { type:'obs', x:505, y:2180 },
+  { type:'house', x:brOf('dodam').cx, y:brOf('dodam').y-54, o:{ wall:'#f6e4c6', roof:'#c98b5a', sign:'도담네 빵집', awning:true, v:villagers[1] } },
+  { type:'house', x:brOf('soso').cx, y:brOf('soso').y-54, o:{ w:140, h:96, peak:46, wall:'#e1ddf0', roof:'#7f77a8', sign:'소소네 도서관', round:true, v:villagers[2] } },
+  { type:'house', x:gb.cx+40, y:gb.y-54, o:{ w:104, h:78, peak:36, wall:'#e2efd8', roof:'#6fa36f', sign:'가시네 집', v:villagers[3] } },
+  { type:'house', x:nb.cx-30, y:nb.y-54, o:{ w:104, h:78, peak:36, wall:'#d9eeec', roof:'#5f9c96', sign:'느림네 집', round:true, v:villagers[4] } },
+  { type:'bench', x:nb.cx+120, y:nb.y-44 },
+  { type:'post', x:postbox.x, y:postbox.y },
+];
+villagers.slice(1).forEach(v => {
+  const b = v.branch;
+  props.push({ type:'lantern', x:b.cx - b.side*92, y:b.y-40, v });
+  props.push({ type:'sign', x:ROAD_X - b.side*62, y:b.y-34, text: b.side < 0 ? `← ${b.place}` : `${b.place} →` });
+});
+
+/* ---------- draw helpers ---------- */
+const INK = '#34304a';
+function circ(x,y,r,f,s=INK,lw=2){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); if(f){ctx.fillStyle=f;ctx.fill();} if(s){ctx.lineWidth=lw;ctx.strokeStyle=s;ctx.stroke();} }
+function ell(x,y,rx,ry,f,s=INK,rot=0,lw=2){ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,rot,0,Math.PI*2); if(f){ctx.fillStyle=f;ctx.fill();} if(s){ctx.lineWidth=lw;ctx.strokeStyle=s;ctx.stroke();} }
+function rr(x,y,w,h,r,f,s=INK,lw=2){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); if(f){ctx.fillStyle=f;ctx.fill();} if(s){ctx.lineWidth=lw;ctx.strokeStyle=s;ctx.stroke();} }
+const rgb = a => `rgb(${a[0]|0},${a[1]|0},${a[2]|0})`;
+const mix = (a,b,k) => a.map((v,i)=>v+(b[i]-v)*k);
+function shadow(rx){ ell(0,1,rx,5,'rgba(52,48,74,.18)',null); }
+function eyes(x,y,gap){ circ(x-gap,y,2.3,INK,null); circ(x+gap,y,2.3,INK,null); }
+function cheeks(x,y,gap){ ell(x-gap,y,3.5,2.1,'rgba(236,120,130,.4)',null); ell(x+gap,y,3.5,2.1,'rgba(236,120,130,.4)',null); }
+function smile(x,y,r=3){ ctx.beginPath(); ctx.arc(x,y,r,.15*Math.PI,.85*Math.PI); ctx.strokeStyle=INK; ctx.lineWidth=1.8; ctx.stroke(); }
+function heart(x,y,s,f){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s); ctx.beginPath(); ctx.moveTo(0,4); ctx.bezierCurveTo(-7,-1,-5,-8,0,-4); ctx.bezierCurveTo(5,-8,7,-1,0,4); ctx.fillStyle=f; ctx.fill(); ctx.lineWidth=1.6/s; ctx.strokeStyle=INK; ctx.stroke(); ctx.restore(); }
+function label(x,y,txt,bg){ ctx.font='15px Jua, "Gowun Dodum", sans-serif'; const w=ctx.measureText(txt).width+18; rr(x-w/2,y-12,w,24,12,bg); ctx.fillStyle=INK; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt,x,y+1); }
+
+/* ---------- characters ---------- */
+function drawPlayer(t, px = player.x, py = player.y, pdir = player.dir, walking = state.moving){
+  const ph = t*11;
+  ctx.save(); ctx.translate(px, py); shadow(17);
+  const lift = walking ? Math.sin(ph)*3 : 0;
+  ell(-7,-3-Math.max(0,lift),6,4,'#f0b27e'); ell(7,-3-Math.max(0,-lift),6,4,'#f0b27e');
+  const by = -22-(walking ? Math.abs(Math.sin(ph))*2 : Math.sin(t*2)*.8);
+  const back = pdir === 'up';
+  ctx.beginPath(); ctx.moveTo(0,by-17); ctx.quadraticCurveTo(2,by-24,0,by-29); ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.stroke();
+  ell(-6,by-31,6,3.5,'#7cc47f',INK,-.5); ell(6,by-32,6,3.5,'#94d38e',INK,.5);
+  circ(0,by,18, back ? '#f7c690' : '#ffd3a1');
+  if (back){
+    ctx.beginPath(); ctx.moveTo(-15,by+8); ctx.quadraticCurveTo(0,by+14,15,by+8); ctx.lineWidth=5; ctx.strokeStyle='#6aa3d8'; ctx.stroke();
+    rr(-3,by+9,7,10,3,'#6aa3d8',null);
+  } else {
+    const f = pdir === 'left' ? -3.5 : pdir === 'right' ? 3.5 : 0;
+    ctx.beginPath(); ctx.moveTo(-15,by+9); ctx.quadraticCurveTo(0,by+16,15,by+9); ctx.lineWidth=5; ctx.strokeStyle='#6aa3d8'; ctx.stroke();
+    eyes(f,by-2,5); cheeks(f,by+4,10); smile(f,by+2.5);
+  }
+  ctx.restore();
+}
+function bob(v,t){ return Math.sin(t*2+v.ph)*1.2; }
+function faceDir(v){ if (state.inside) return -1; return player.x < v.x ? -1 : 1; }
+function drawRabbit(v,t){
+  const by=-24+bob(v,t), f=faceDir(v)*2.5;
+  shadow(18);
+  ell(-7,by-30,5.5,15,'#fbf7f2',INK,-.12); ell(-7,by-30,2.4,10,'#f6b9c4',null,-.12);
+  ell(8,by-31,5.5,15,'#fbf7f2',INK,.18); ell(8,by-31,2.4,10,'#f6b9c4',null,.18);
+  ell(-8,-3,7,4,'#fbf7f2'); ell(8,-3,7,4,'#fbf7f2');
+  circ(0,by,20,'#fbf7f2');
+  ctx.beginPath(); ctx.moveTo(-15,by-11); ctx.lineTo(11,by+13); ctx.strokeStyle='#5d86b8'; ctx.lineWidth=3; ctx.stroke();
+  rr(6,by+6,15,11,3,'#86b0dc');
+  eyes(f,by-3,6); cheeks(f,by+4,11); ell(f,by+2,2.4,1.7,'#e98f9f',null); smile(f,by+4,2.4);
+}
+function drawBear(v,t){
+  const by=-25+bob(v,t), f=faceDir(v)*2.5;
+  shadow(20);
+  circ(-15,by-17,7,'#c98b5a'); circ(-15,by-17,3.4,'#e8b98c',null);
+  circ(15,by-17,7,'#c98b5a'); circ(15,by-17,3.4,'#e8b98c',null);
+  ell(-9,-3,8,4,'#b47a4c'); ell(9,-3,8,4,'#b47a4c');
+  circ(0,by,22,'#c98b5a');
+  rr(-12,by+5,24,15,5,'#fffdf8');
+  ell(f,by+1,9,7,'#f0d2b0'); ell(f,by-1.5,3,2,INK,null);
+  eyes(f,by-8,7); smile(f,by+2.5,2.4);
+  rr(-11,by-35,22,10,4,'#fffdf8'); circ(-6,by-37,5,'#fffdf8'); circ(3,by-38,6,'#fffdf8');
+}
+function drawOwl(v,t){
+  const by=-26+bob(v,t), f=faceDir(v)*2;
+  shadow(17);
+  ctx.beginPath(); ctx.moveTo(-15,by-14); ctx.lineTo(-11,by-30); ctx.lineTo(-5,by-20); ctx.closePath(); ctx.fillStyle='#8a7fb0'; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(15,by-14); ctx.lineTo(11,by-30); ctx.lineTo(5,by-20); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ell(-6,-2,6,3.5,'#f2b84b'); ell(6,-2,6,3.5,'#f2b84b');
+  ell(0,by,19,24,'#9a8fbf');
+  ell(-17,by+4,6,12,'#8a7fb0',INK,.2); ell(17,by+4,6,12,'#8a7fb0',INK,-.2);
+  ell(0,by+9,11,12,'#ddd6ef',null);
+  circ(-7+f,by-6,7,'#fffdf8'); circ(7+f,by-6,7,'#fffdf8');
+  circ(-6+f*1.4,by-6,3,INK,null); circ(8+f*1.4,by-6,3,INK,null);
+  ctx.beginPath(); ctx.moveTo(-3+f,by); ctx.lineTo(3+f,by); ctx.lineTo(f,by+5); ctx.closePath(); ctx.fillStyle='#f2b84b'; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=1.5; ctx.stroke();
+}
+function drawHedgehog(v,t){
+  const by=-20+bob(v,t), d=faceDir(v);
+  shadow(22);
+  ctx.beginPath();
+  for (let i=0;i<=26;i++){ const a=Math.PI*(.9+i/26*1.2); const r=i%2?21:29; const px=Math.cos(a)*r - d*3, py=by+Math.sin(a)*r*.95; i?ctx.lineTo(px,py):ctx.moveTo(px,py); }
+  ctx.closePath(); ctx.fillStyle='#8a6a52'; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.stroke();
+  ell(-8,-3,6,4,'#d9bf9e'); ell(8,-3,6,4,'#d9bf9e');
+  ell(d*7,by+4,15,13,'#f1dcc0');
+  eyes(d*9,by,5); cheeks(d*9,by+6,9); circ(d*20,by+4,2.6,INK,null); smile(d*9,by+5,2.3);
+}
+function drawTurtle(v,t){
+  const d=faceDir(v), b=bob(v,t)*.6;
+  shadow(28);
+  ell(-15,-3,6,4,'#a6d394'); ell(13,-3,6,4,'#a6d394');
+  const hx=d*27;
+  circ(hx,-18+b,9,'#b3d99e'); circ(hx+d*3,-20+b,2.1,INK,null); smile(hx+d*3,-17+b,2);
+  ctx.beginPath(); ctx.ellipse(-d*2,-8,25,20,0,Math.PI,0); ctx.closePath(); ctx.fillStyle='#78b06e'; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.stroke();
+  rr(-27-d*2,-10,50,7,3,'#e6d8a8');
+  ctx.strokeStyle='rgba(52,48,74,.45)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(-10-d*2,-10); ctx.lineTo(-6-d*2,-24); ctx.lineTo(6-d*2,-24); ctx.lineTo(10-d*2,-10); ctx.stroke();
+}
+
+/* ---------- props ---------- */
+function tree(x,base,s,kind){
+  ctx.save(); ctx.translate(x,base); ctx.scale(s,s);
+  ell(0,0,26,8,'rgba(52,48,74,.16)',null);
+  rr(-6,-34,12,34,3,'#9b6b4a');
+  if (kind){ circ(0,-56,24,'#5fa86f'); circ(0,-78,17,'#6fb37a'); circ(-5,-84,6,'rgba(255,255,255,.18)',null); }
+  else { circ(-16,-48,18,'#6fb37a'); circ(16,-48,18,'#6fb37a'); circ(0,-64,22,'#7dbf86'); circ(-6,-70,7,'rgba(255,255,255,.18)',null); }
+  ctx.restore();
+}
+function house(x,base,o,t){
+  const w=o.w||120, h=o.h||84, l=x-w/2, top=base-h, pk=o.peak||40;
+  const lit = o.v && o.v.talked, win = lit ? '#ffd27a' : '#fff3c9';
+  ell(x,base+2,w/2+10,10,'rgba(52,48,74,.16)',null);
+  if (o.v){ const chx = x + w*.24, chy = top - pk*.42; rr(chx-7,chy-18,14,24,2,'#b8735a'); if (lit && !reduceMotion){ for (let i=0;i<3;i++){ const ph = ((t||0)*.5 + i/3) % 1; ctx.globalAlpha = .55*(1-ph); circ(chx + Math.sin(ph*6+i)*5, chy-24-ph*36, 5+ph*6, '#fffdf8', null); } ctx.globalAlpha = 1; } }
+  rr(l,top,w,h,6,o.wall);
+  ctx.beginPath(); ctx.moveTo(l-12,top+6); ctx.lineTo(x,top-pk); ctx.lineTo(l+w+12,top+6); ctx.closePath(); ctx.fillStyle=o.roof; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.stroke();
+  rr(x-13,base-36,26,36,[13,13,0,0],'#8a6a58');
+  circ(x+7,base-18,1.8,'#f2d27a',null);
+  if (o.round){ circ(l+24,top+26,12,win); circ(l+w-24,top+26,12,win); }
+  else { rr(l+12,top+16,24,20,3,win); rr(l+w-36,top+16,24,20,3,win); }
+  if (o.awning){ for (let i=0;i<5;i++){ ctx.fillStyle=i%2?'#fffdf8':'#e98f7a'; ctx.fillRect(l+10+i*5.6,top+10,5.6,6); } ctx.strokeStyle=INK; ctx.lineWidth=1.5; ctx.strokeRect(l+10,top+10,28,6); }
+  ctx.font='14px Jua, "Gowun Dodum", sans-serif';
+  const sw = Math.max(56, ctx.measureText(o.sign).width + 18);
+  rr(x-sw/2,top-4-pk*.35,sw,20,6, lit ? '#ffe9b8' : '#fffdf8');
+  ctx.fillStyle=INK; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(o.sign,x,top+6-pk*.35+1);
+}
+function lantern(x,y,lit){
+  ell(x,y,9,4,'rgba(52,48,74,.16)',null);
+  rr(x-3,y-62,6,62,2,'#6c5a4c');
+  rr(x-9,y-76,18,18,5, lit ? '#ffe2a0' : '#d9d3c4');
+  ctx.beginPath(); ctx.moveTo(x-11,y-75); ctx.lineTo(x,y-85); ctx.lineTo(x+11,y-75); ctx.closePath(); ctx.fillStyle='#6c5a4c'; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.stroke();
+}
+function signpost(x,y,text){
+  ctx.font='14px Jua, "Gowun Dodum", sans-serif';
+  const w = ctx.measureText(text).width + 22;
+  ell(x,y,8,3,'rgba(52,48,74,.16)',null);
+  rr(x-3,y-40,6,40,2,'#9b6b4a');
+  rr(x-w/2,y-56,w,24,6,'#e7c99a');
+  ctx.fillStyle=INK; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(text,x,y-43);
+}
+function bench(x,y){
+  ell(x,y+1,36,6,'rgba(52,48,74,.16)',null);
+  rr(x-32,y-14,64,8,3,'#c99a6e'); rr(x-28,y-6,6,8,2,'#9b6b4a'); rr(x+22,y-6,6,8,2,'#9b6b4a'); rr(x-32,y-30,64,7,3,'#c99a6e');
+}
+function observatoryDraw(x,base,t){
+  ell(x,base+2,64,10,'rgba(52,48,74,.16)',null);
+  rr(x-52,base-70,104,70,6,'#e8eef6');
+  ctx.beginPath(); ctx.arc(x,base-70,40,Math.PI,0); ctx.closePath(); ctx.fillStyle='#9fb7d9'; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.stroke();
+  rr(x-5,base-108,10,38,3,'#7f93bd');
+  ctx.save(); ctx.translate(x+6,base-96); ctx.rotate(-.6); rr(-4,-24,10,30,3,'#fffdf8'); ctx.restore();
+  rr(x-12,base-32,24,32,[12,12,0,0],'#8a6a58');
+  circ(x-32,base-44,9,'#fff3c9'); circ(x+32,base-44,9,'#fff3c9');
+  const vx = x+46, vy = base-118; rr(vx-1.5,vy,3,36,1,'#6c5a4c');
+  ctx.save(); ctx.translate(vx,vy); ctx.rotate(reduceMotion ? 0 : Math.sin((t||0)*.8)*.5); ctx.beginPath(); ctx.moveTo(-12,0); ctx.lineTo(10,0); ctx.lineTo(4,-5); ctx.moveTo(10,0); ctx.lineTo(4,5); ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.stroke(); ctx.restore();
+  ctx.font='14px Jua, "Gowun Dodum", sans-serif'; const sw = ctx.measureText('마음 기상관측소').width + 18;
+  rr(x-sw/2,base-24-60,sw,20,6,'#fffdf8'); ctx.fillStyle=INK; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('마음 기상관측소',x,base-73);
+}
+function postboxDraw(x,y){
+  ell(x,y+1,16,5,'rgba(52,48,74,.16)',null);
+  rr(x-3,y-46,6,46,2,'#6c5a4c');
+  rr(x-20,y-80,40,36,[18,18,4,4],'#e8806c');
+  rr(x-12,y-68,24,4,2,INK,null);
+  rr(x+18,y-84,4,18,1,'#6c5a4c'); rr(x+20,y-84,10,7,1,'#ffd36e');
+}
+function drawRoads(){
+  ctx.fillStyle = '#d6c093';
+  for (const r of WALK){ ctx.beginPath(); ctx.roundRect(r.x1-14, r.y1-14, r.x2-r.x1+28, r.y2-r.y1+28, r.r+8); ctx.fill(); }
+  ctx.fillStyle = '#efe0bd';
+  for (const r of WALK){ ctx.beginPath(); ctx.roundRect(r.x1-10, r.y1-10, r.x2-r.x1+20, r.y2-r.y1+20, r.r+4); ctx.fill(); }
+  ctx.fillStyle = 'rgba(214,192,147,.55)';
+  for (let y = 180; y < 2360; y += 46){ ell(ROAD_X + ((y*7)%20) - 10, y, 4, 2.5, 'rgba(214,192,147,.6)', null); }
+}
+function flatScenery(t){
+  // garden bed
+  rr(gb.cx-164, gb.y-142, 128, 80, 18, '#c9a77c');
+  gardenSpots.forEach((g,i) => {
+    ctx.strokeStyle='#4f8a55'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(g.x,g.y+6); ctx.lineTo(g.x,g.y-2); ctx.stroke();
+    const show = state.bloom > 0 ? Math.min(1, Math.max(0, state.bloomT*1.5 - i*.05)) : (i%4===0 ? 1 : 0);
+    if (show > 0){ const r=(4.4+Math.sin(t*2+i)*.3)*show; for (let p=0;p<5;p++){ const a=p/5*Math.PI*2+t*.3; circ(g.x+Math.cos(a)*r*1.3,g.y-3+Math.sin(a)*r*1.3,r,g.c,null); } circ(g.x,g.y-3,r*.8,'#ffd36e',null); }
+  });
+  for (let x = gb.cx-160; x <= gb.cx-40; x += 24){ rr(x-2.5, gb.y-74, 5, 18, 2, '#d8b98c'); }
+  ctx.fillStyle='#d8b98c'; ctx.fillRect(gb.cx-160, gb.y-68, 120, 4);
+  // lake
+  ell(nb.cx+118, nb.y-120, 82, 50, '#8cc7d6');
+  ell(nb.cx+118, nb.y-120, 64, 38, null, 'rgba(255,255,255,.35)', 0, 2);
+  for (let i=0;i<4;i++){ const x = nb.cx+62 + i*28 + Math.sin(t+i)*6, y = nb.y-140 + (i%2)*22; ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+16,y); ctx.stroke(); }
+  circ(nb.cx+160, nb.y-108, 8, '#9fd29a', INK, 1.5); circ(nb.cx+80, nb.y-132, 6, '#9fd29a', INK, 1.5);
+  // top plaza ring
+  ell(ROAD_X, 230, 70, 22, null, 'rgba(214,192,147,.9)', 0, 3);
+}
+function flower(f,t){
+  const sway = reduceMotion ? 0 : Math.sin(t*1.6+f.ph)*1;
+  for (let p=0;p<5;p++){ const a = p/5*Math.PI*2; circ(f.x+sway+Math.cos(a)*f.s,f.y+Math.sin(a)*f.s,f.s*.8,f.c,null); }
+  circ(f.x+sway,f.y,f.s*.6,'#f2c14e',null);
+}
+
+/* ---------- homes: interiors ---------- */
+const HOME = {
+  mong:   { title:'몽이네 우체국', wall:'#f8e3e6', stripe:'#f2d3d8', floor:'#dcb48c', rug:'#a9c7e8' },
+  dodam:  { title:'도담네 빵집',   wall:'#f7ead2', stripe:'#f0dfbf', floor:'#c99a6e', rug:'#e9a58f' },
+  soso:   { title:'소소네 도서관', wall:'#e6e1f3', stripe:'#dad3ec', floor:'#b98d68', rug:'#9fb7d9' },
+  gasi:   { title:'가시네 집',     wall:'#e5f1dc', stripe:'#d6e8c9', floor:'#d4ae84', rug:'#f2c6a0' },
+  neurim: { title:'느림네 집',     wall:'#dcefee', stripe:'#cbe4e2', floor:'#c7a27c', rug:'#b9d7a8', bigWindow:true },
+};
+const BOOKC = ['#e8806c','#86b0dc','#f2c14e','#9fd29a','#c9a6e0','#f6b9c4','#7f77a8'];
+function windowView(x,y,w,h,t,v){
+  const e = state.env;
+  ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
+  let sky = mix([150,205,236],[118,128,150],Math.min(1,e.gloom*2.6));
+  sky = mix(sky,[214,218,222],e.fog);
+  const g = ctx.createLinearGradient(0,y,0,y+h); g.addColorStop(0,rgb(sky)); g.addColorStop(1,rgb(mix(sky,[255,240,214],.45)));
+  ctx.fillStyle = g; ctx.fillRect(x,y,w,h);
+  if (e.sun > .05){ ctx.globalAlpha = e.sun; circ(x+w*.78,y+h*.3,16,'#fff1b8',null); ctx.globalAlpha = 1; }
+  const cc = rgb(mix([255,255,255],[150,156,172],Math.min(1,e.gloom*2.6)));
+  for (let i=0;i<3;i++){
+    const cx = x + ((t*8 + i*w*.45) % (w+80)) - 40, cy = y + 22 + i*14;
+    ctx.fillStyle = cc; ctx.globalAlpha = .9*Math.max(.35,e.cloud);
+    for (const [ox,oy,r] of [[0,0,12],[14,-5,14],[28,0,11]]){ ctx.beginPath(); ctx.arc(cx+ox,cy+oy,r,0,Math.PI*2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+  ell(x+w*.3,y+h+22,w*.55,48,rgb(mix(e.grass,[90,150,100],.25)),null);
+  ell(x+w*.85,y+h+28,w*.45,50,rgb(e.grass),null);
+  if (v.id === 'neurim'){ ctx.fillStyle = '#8cc7d6'; ctx.fillRect(x,y+h-34,w,34); ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=2; for (let i=0;i<4;i++){ const lx = x+20+i*70+Math.sin(t+i)*8; ctx.beginPath(); ctx.moveTo(lx,y+h-20+(i%2)*8); ctx.lineTo(lx+22,y+h-20+(i%2)*8); ctx.stroke(); } }
+  const n = Math.floor(40*e.rain);
+  if (n){ ctx.strokeStyle='rgba(235,242,250,.75)'; ctx.lineWidth=1.4; ctx.beginPath(); for (let i=0;i<n;i++){ const rx = x + ((i*53.7) % w), ry = y + ((t*260 + i*37) % (h+20)) - 20; ctx.moveTo(rx,ry); ctx.lineTo(rx-2,ry+11); } ctx.stroke(); }
+  if (e.fog > .02){ ctx.fillStyle = `rgba(245,245,245,${.5*e.fog})`; ctx.fillRect(x,y,w,h); }
+  ctx.restore();
+}
+const easeBack = k => { const c = 1.7; k = Math.max(0, Math.min(1, k)); return 1 + (c+1)*Math.pow(k-1,3) + c*Math.pow(k-1,2); };
+function bigFlower(x,y,r,col,rot,grow){
+  if (r <= .5) return;
+  r *= grow || 1;
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot*.15);
+  for (let p=0;p<8;p++){ const a = p/8*Math.PI*2; ell(Math.cos(a)*r*.85, Math.sin(a)*r*.85, r*.62, r*.36, col, INK, a, 1.4); }
+  for (let p=0;p<8;p++){ const a = (p+.5)/8*Math.PI*2; ell(Math.cos(a)*r*.48, Math.sin(a)*r*.48, r*.42, r*.26, 'rgba(255,255,255,.55)', null, a); }
+  circ(0,0,r*.38,'#ffd36e',INK,1.4); circ(-r*.1,-r*.1,r*.12,'rgba(255,255,255,.7)',null);
+  ctx.restore();
+}
+function plant(x,y,s,t,bloom,seed){
+  rr(x-14*s,y-22*s,28*s,22*s,[3,3,8,8],'#e0987a');
+  const leaves = [[-10,-34,-.6],[10,-36,.6],[0,-46,0],[-14,-48,-.9],[13,-50,.9]];
+  for (const [lx,ly,r] of leaves) ell(x+lx*s,y+ly*s,6*s,13*s,'#7cc47f',INK,r+Math.sin(t*1.2+seed)*.05,1.6);
+  if (bloom > 0){ const b = easeBack(Math.min(1,bloom)); [[-16,-70],[16,-74],[0,-90]].forEach(([fx,fy],i) => { ctx.strokeStyle='#5f9e5c'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x,y-40*s); ctx.quadraticCurveTo(x+fx*s*.4,y+(fy+20)*s,x+fx*s,y+fy*s); ctx.stroke(); bigFlower(x+fx*s, y+fy*s, 12*s*b, FCOL[(i+seed)%FCOL.length], t*.25+i+seed, i===2 ? 1.15 : 1); }); }
+}
+function furniture(v,t){
+  const F = 30;
+  if (v.id === 'mong'){
+    rr(-370,-170,150,210,8,'#c99a6e');
+    for (let r=0;r<4;r++) for (let c=0;c<3;c++){ const cx = -360+c*46, cy = -160+r*48; rr(cx,cy,40,40,4,'#a87a52'); if ((r+c)%3 !== 2){ rr(cx+6,cy+12,28,18,2,'#fffdf8',INK,1.5); rr(cx+24,cy+15,6,6,1,BOOKC[(r*3+c)%BOOKC.length],null); } }
+    rr(230,-20,70,50,4,'#d9b48a'); rr(250,-60,60,42,4,'#e7c99a'); rr(300,-6,60,36,4,'#c99a6e');
+    ctx.strokeStyle=INK; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(265,-20); ctx.lineTo(265,30); ctx.moveTo(280,-60); ctx.lineTo(280,-18); ctx.stroke();
+    ell(330,60,34,26,'#86b0dc'); ctx.beginPath(); ctx.moveTo(305,45); ctx.quadraticCurveTo(330,-10,355,45); ctx.strokeStyle=INK; ctx.lineWidth=3; ctx.stroke();
+  } else if (v.id === 'dodam'){
+    rr(-375,-150,170,190,10,'#d98a6e');
+    ctx.strokeStyle='rgba(52,48,74,.25)'; ctx.lineWidth=1.5; for (let y=-130;y<40;y+=22){ ctx.beginPath(); ctx.moveTo(-375,y); ctx.lineTo(-205,y); ctx.stroke(); }
+    const fl = .7 + .3*Math.sin(t*5)*Math.sin(t*3.3);
+    ctx.beginPath(); ctx.moveTo(-340,20); ctx.lineTo(-340,-40); ctx.arc(-290,-40,50,Math.PI,0); ctx.lineTo(-240,20); ctx.closePath();
+    ctx.fillStyle = `rgb(${255},${170+40*fl|0},${90})`; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.stroke();
+    ell(-290,0,30,10,'#e9c49a'); ell(-300,-4,16,7,'#d9a46e');
+    rr(200,-30,180,70,6,'#c99a6e'); rr(195,-38,190,12,4,'#e7c99a');
+    [[230,-46],[275,-48],[320,-46],[355,-44]].forEach(([bx,by],i) => { ell(bx,by,i%2?16:20,i%2?12:9,i%2?'#e9b073':'#d99a5e'); });
+    rr(220,-160,150,10,3,'#a87a52');
+    [[240,'#f6e4c6'],[285,'#f2c14e'],[330,'#e8806c']].forEach(([jx,c]) => { rr(jx-14,-196,28,36,6,c); rr(jx-10,-202,20,8,2,'#a87a52'); });
+  } else if (v.id === 'soso'){
+    for (const sx of [-375,225]){
+      rr(sx,-230,150,270,8,'#9b6b4a');
+      for (let r=0;r<4;r++){
+        const sy = -222 + r*64; rr(sx+8,sy,134,56,3,'#7a5238',null);
+        let bx = sx+12, i = 0;
+        while (bx < sx+136){ const bw = 9 + ((r*7+i*5+sx) % 3)*4, bh = 36 + ((i*11+r) % 4)*5; if (bx+bw > sx+138) break; rr(bx,sy+56-bh,bw,bh,2,BOOKC[(i+r*2+(sx>0?3:0)) % BOOKC.length],INK,1.2); bx += bw+2; i++; }
+      }
+    }
+    const lg = ctx.createRadialGradient(-150,-120,4,-150,-120,90); lg.addColorStop(0,'rgba(255,224,150,.55)'); lg.addColorStop(1,'rgba(255,224,150,0)');
+    ctx.fillStyle = lg; ctx.fillRect(-240,-210,180,180);
+    rr(-152,-120,4,150,2,'#6c5a4c'); ctx.beginPath(); ctx.moveTo(-172,-110); ctx.lineTo(-128,-110); ctx.lineTo(-140,-140); ctx.lineTo(-160,-140); ctx.closePath(); ctx.fillStyle='#f2c14e'; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.stroke();
+  } else if (v.id === 'gasi'){
+    const bl = state.bloom > 0 ? state.bloomT : 0;
+    rr(-375,-70,170,12,3,'#a87a52'); rr(-375,10,170,12,3,'#a87a52');
+    plant(-340,-70,.9,t,bl,0); plant(-290,-70,.9,t,bl-.2,1); plant(-240,-70,.9,t,bl-.4,2);
+    plant(-330,10,.9,t,bl-.6,3); plant(-260,10,.9,t,bl-.8,4);
+    plant(300,70,1.9,t,bl-.3,2);
+    rr(215,40,42,30,8,'#86b0dc'); ctx.beginPath(); ctx.moveTo(215,48); ctx.lineTo(195,30); ctx.strokeStyle=INK; ctx.lineWidth=4; ctx.stroke(); ctx.beginPath(); ctx.arc(236,40,14,Math.PI,0); ctx.lineWidth=3; ctx.stroke();
+  } else if (v.id === 'neurim'){
+    rr(-330,-150,4,190,2,'#6c5a4c'); ell(-328,40,26,7,'#6c5a4c');
+    ctx.beginPath(); ctx.moveTo(-360,-150); ctx.lineTo(-296,-150); ctx.lineTo(-310,-190); ctx.lineTo(-346,-190); ctx.closePath(); ctx.fillStyle='#f6e4c6'; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.stroke();
+    const lg = ctx.createRadialGradient(-328,-150,4,-328,-150,110); lg.addColorStop(0,'rgba(255,224,150,.45)'); lg.addColorStop(1,'rgba(255,224,150,0)'); ctx.fillStyle = lg; ctx.fillRect(-440,-260,220,220);
+    rr(220,-90,150,12,3,'#a87a52');
+    ell(260,-112,24,18,'#e8f0ef'); rr(278,-122,14,6,3,'#e8f0ef'); rr(250,-136,20,8,3,'#a9dbd6');
+    rr(305,-120,22,28,5,'#f6b9c4'); rr(337,-118,22,26,5,'#f2c14e');
+    ctx.strokeStyle=INK; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(300,-260); ctx.lineTo(300,-190); ctx.stroke();
+    rr(286,-190,28,22,[3,3,8,8],'#e0987a');
+    for (let i=0;i<5;i++){ ell(292+i*4-8,-160+i*10,5,10,'#7cc47f',INK,.3*(i%2?1:-1),1.4); }
+  }
+}
+function drawInterior(v,t){
+  const H_ = HOME[v.id], e = state.env;
+  const k = Math.min(1, Math.max(VW/780, .72)), oy = VH/2 + 10;
+  const fyScreen = oy + 30*k;
+  ctx.fillStyle = H_.wall; ctx.fillRect(0,0,VW,fyScreen);
+  ctx.fillStyle = H_.floor; ctx.fillRect(0,fyScreen,VW,VH-fyScreen);
+  ctx.save(); ctx.translate(VW/2, oy); ctx.scale(k,k);
+  const WL = -Math.max(390, VW/2/k + 10), WR = -WL, WT = -oy/k - 10, FY = 30, FB = (VH-oy)/k + 10;
+  ctx.fillStyle = H_.stripe; for (let x = Math.floor(WL/48)*48 + 20; x < WR; x += 48) ctx.fillRect(x,WT,16,FY-WT);
+  ctx.strokeStyle = 'rgba(52,48,74,.16)'; ctx.lineWidth = 2;
+  for (let y = FY+34, r = 0; y < FB; y += 34, r++){ ctx.beginPath(); ctx.moveTo(WL,y); ctx.lineTo(WR,y); ctx.stroke(); for (let x = WL + (r%2)*60; x < WR; x += 120){ ctx.beginPath(); ctx.moveTo(x,y-34); ctx.lineTo(x,y); ctx.stroke(); } }
+  ctx.fillStyle = '#fffdf8'; ctx.fillRect(WL,FY-12,WR-WL,12);
+  ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(WL,FY); ctx.lineTo(WR,FY); ctx.stroke();
+
+  const ww = H_.bigWindow ? 300 : 190, wh = 130, wx = -ww/2, wy = -228;
+  rr(wx-10,wy-10,ww+20,wh+20,10,'#fffdf8');
+  windowView(wx,wy,ww,wh,t,v);
+  ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.strokeRect(wx,wy,ww,wh);
+  ctx.lineWidth = 5; ctx.strokeStyle = '#fffdf8'; ctx.beginPath(); ctx.moveTo(0,wy); ctx.lineTo(0,wy+wh); ctx.moveTo(wx,wy+wh/2); ctx.lineTo(wx+ww,wy+wh/2); ctx.stroke();
+  rr(wx-16,wy+wh+8,ww+32,10,4,'#fffdf8');
+  ctx.fillStyle = v.color; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(wx-30,wy-16); ctx.lineTo(wx+14,wy-16); ctx.quadraticCurveTo(wx-4,wy+wh*.5,wx+4,wy+wh+6); ctx.lineTo(wx-30,wy+wh+6); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(wx+ww+30,wy-16); ctx.lineTo(wx+ww-14,wy-16); ctx.quadraticCurveTo(wx+ww+4,wy+wh*.5,wx+ww-4,wy+wh+6); ctx.lineTo(wx+ww+30,wy+wh+6); ctx.closePath(); ctx.fill(); ctx.stroke();
+  rr(wx-34,wy-22,ww+68,8,4,'#a87a52');
+
+  furniture(v,t);
+  ell(0,186,260,64,H_.rug); ell(0,186,226,50,null,'rgba(255,255,255,.55)',0,3);
+  rr(-8,150,16,34,3,'#a87a52'); ell(0,184,30,7,'#a87a52');
+  ell(0,148,74,22,'#c99a6e');
+  if (v.id === 'gasi' && state.bloom > 0){ const b = easeBack(Math.min(1, state.bloomT*.8)); rr(-14,104,28,30,[6,6,10,10],'#9fd0d6'); [[-26,58,0],[0,40,1],[26,60,2],[-12,76,3],[14,78,4]].forEach(([fx,fy,i]) => { ctx.strokeStyle='#5f9e5c'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,106); ctx.lineTo(fx,fy); ctx.stroke(); }); [[-26,58,0],[0,40,1],[26,60,2],[-12,76,3],[14,78,4]].forEach(([fx,fy,i]) => bigFlower(fx, fy, (i===1 ? 20 : 15)*b, FCOL[i%FCOL.length], t*.2+i, 1)); }
+  rr(-30,128,18,16,[2,2,6,6],'#fffdf8'); rr(14,128,18,16,[2,2,6,6],'#fffdf8');
+  if (!reduceMotion){ ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.lineWidth=2; for (const sx of [-21,23]){ ctx.beginPath(); ctx.moveTo(sx,124); ctx.quadraticCurveTo(sx+6*Math.sin(t*2+sx),112,sx,100); ctx.stroke(); } }
+  ell(-140,220,46,13,'#f2c14e'); ell(140,220,46,13,v.color);
+  ctx.save(); ctx.translate(-140,222); ctx.scale(1.7,1.7); drawPlayer(t,0,0,'right',false); ctx.restore();
+  ctx.save(); ctx.translate(140,222); ctx.scale(1.7,1.7); v.draw(v,t); ctx.restore();
+  ctx.restore();
+
+  const lg = ctx.createRadialGradient(VW/2,VH*.2,10,VW/2,VH*.2,VW*.8); lg.addColorStop(0,'rgba(255,226,170,.16)'); lg.addColorStop(1,'rgba(255,226,170,0)');
+  ctx.fillStyle = lg; ctx.fillRect(0,0,VW,VH);
+  if (e.gloom > .005){ ctx.fillStyle = `rgba(58,60,88,${e.gloom*.35})`; ctx.fillRect(0,0,VW,VH); }
+  ctx.font = '17px Jua, "Gowun Dodum", sans-serif'; const tw = ctx.measureText(H_.title).width + 26;
+  rr(14,14,tw,32,16,'#fffdf8'); ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(H_.title,27,31);
+}
+function fade(to){
+  if (reduceMotion){ state.fadeA = to; return Promise.resolve(); }
+  return new Promise(res => { state.fadeTo = to; state.fadeRes = res; });
+}
+
+/* ---------- loop ---------- */
+function resize(){
+  const r = cv.getBoundingClientRect();
+  dpr = Math.min(window.devicePixelRatio||1, 2);
+  cv.width = Math.max(1, Math.round(r.width*dpr)); cv.height = Math.max(1, Math.round(r.height*dpr));
+  scale = r.height / VH; VW = r.width / scale;
+}
+addEventListener('resize', resize);
+
+function targetEnv(){
+  const w = state.weather || DEFAULT_ENV, lit = state.lit, f = Math.max(0, 1 - .13*lit);
+  return { grass: mix(w.grass,[170,216,150],.12*lit), gloom:w.gloom*f, rain:w.rain*f, fog:w.fog*f,
+    sun:Math.min(1,(w.sun||0)+.12*lit), cloud:w.cloud };
+}
+function setDir(dx,dy){
+  if (Math.abs(dx) > Math.abs(dy)){ player.dir = dx > 0 ? 'right' : 'left'; player.facing = Math.sign(dx); }
+  else if (dy) player.dir = dy < 0 ? 'up' : 'down';
+}
+
+let last = performance.now();
+function update(dt){
+  if (state.fadeRes){ const d = state.fadeTo - state.fadeA, st = dt*3.4; if (Math.abs(d) <= st){ state.fadeA = state.fadeTo; const r = state.fadeRes; state.fadeRes = null; r(); } else state.fadeA += Math.sign(d)*st; }
+  const e = state.env, tg = targetEnv(), k = 1-Math.exp(-dt*1.4);
+  e.grass = mix(e.grass, tg.grass, k);
+  for (const key of ['gloom','rain','fog','sun','cloud']) e[key] += (tg[key]-e[key])*k;
+  if (state.bloom > 0) state.bloomT = Math.min(2, state.bloomT + dt*.6);
+
+  state.moving = false;
+  if (state.started && !state.talking){
+    const dx = (input.right?1:0) - (input.left?1:0), dy = (input.down?1:0) - (input.up?1:0);
+    if (dx || dy){
+      state.path = []; state.pending = null;
+      const len = Math.hypot(dx,dy), sp = 190*dt;
+      const nx = player.x + dx/len*sp, ny = player.y + dy/len*sp;
+      if (walkable(nx, player.y)) player.x = nx;
+      else if (dx){
+        const br = BRANCHES.find(b => b.side === Math.sign(dx) && Math.abs(player.y - b.y) < 48 && Math.abs(player.x - ROAD_X) < 40);
+        if (br) player.y += Math.sign(br.y - player.y) * Math.min(sp, Math.abs(br.y - player.y));
+      }
+      if (walkable(player.x, ny)) player.y = ny;
+      else if (dy && Math.abs(player.x - ROAD_X) < 70 && walkable(ROAD_X, ny)) player.x += Math.sign(ROAD_X - player.x) * Math.min(sp, Math.abs(ROAD_X - player.x));
+      setDir(dx,dy); state.moving = true;
+    } else if (state.path.length){
+      const w = state.path[0], ddx = w.x - player.x, ddy = w.y - player.y, d = Math.hypot(ddx,ddy), sp = 200*dt;
+      if (d <= sp){
+        player.x = w.x; player.y = w.y; state.path.shift();
+        if (!state.path.length && state.pending){ const p = state.pending; state.pending = null; setDir(p.x - player.x, p.y - player.y); talk(p); }
+      } else { player.x += ddx/d*sp; player.y += ddy/d*sp; setDir(ddx,ddy); }
+      state.moving = true;
+    }
+  }
+  camX = VW >= WORLD_W ? (WORLD_W - VW)/2 : Math.min(WORLD_W - VW, Math.max(0, player.x - VW/2));
+  camY = Math.min(WORLD_H - VH, Math.max(0, player.y - VH*.62));
+
+  let near = null, best = 95;
+  for (const v of targets){ const d = Math.hypot(v.x - player.x, (v.y - player.y)*1.2); if (d < best){ best = d; near = v; } }
+  if (near !== state.near){ state.near = near; updateTalkBtn(); }
+
+  for (const c of cloudShadows){ c.x += c.v*dt; if (c.x - c.rx > WORLD_W + 200) c.x = -c.rx - 200; }
+  if (!reduceMotion){
+    for (const d of drops){ d.y += d.v*dt; d.x -= d.v*dt*.12; if (d.y > VH){ d.y = -20; d.x = Math.random()*(VW+200); } }
+    for (const f of fogs){ f.x += f.v*dt; if (f.x - f.rx > VW + 100) f.x = -f.rx; }
+  }
+}
+
+function draw(t){
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0);
+  if (state.inside) drawInterior(state.inside,t); else drawOutside(t);
+  if (state.fadeA > .002){ ctx.fillStyle = `rgba(52,48,74,${state.fadeA})`; ctx.fillRect(0,0,VW,VH); }
+}
+function drawOutside(t){
+  const e = state.env;
+  ctx.fillStyle = rgb(e.grass); ctx.fillRect(0,0,VW,VH);
+  ctx.save(); ctx.translate(-camX,-camY);
+  const inView = (x,y,m=130) => x > camX-m && x < camX+VW+m && y > camY-m && y < camY+VH+m+40;
+
+  ctx.strokeStyle = rgb(mix(e.grass,[60,110,70],.35)); ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (const u of tufts){ if (!inView(u.x,u.y,20)) continue; ctx.moveTo(u.x-3,u.y); ctx.lineTo(u.x-5,u.y-u.h); ctx.moveTo(u.x,u.y); ctx.lineTo(u.x+1,u.y-u.h-2); ctx.moveTo(u.x+3,u.y); ctx.lineTo(u.x+6,u.y-u.h+1); }
+  ctx.stroke();
+  drawRoads();
+  if (e.rain > .05){ for (const p of puddles){ if (inView(p.x,p.y)) ell(p.x,p.y,p.rx,p.rx*.4,`rgba(120,150,185,${.4*Math.min(1,e.rain*1.6)})`,null); } }
+  flatScenery(t);
+  for (const f of flowers) if (inView(f.x,f.y,20)) flower(f,t);
+
+  const list = [];
+  for (const p of props) if (inView(p.x,p.y)) list.push(p);
+  for (const v of villagers) if (inView(v.x,v.y)) list.push({ type:'villager', x:v.x, y:v.y, v });
+  list.push({ type:'player', x:player.x, y:player.y });
+  list.sort((a,b) => a.y - b.y);
+  for (const o of list){
+    switch (o.type){
+      case 'tree': tree(o.x,o.y,o.s,o.kind); break;
+      case 'house': house(o.x,o.y,o.o,t); break;
+      case 'lantern': lantern(o.x,o.y,o.v.talked); break;
+      case 'sign': signpost(o.x,o.y,o.text); break;
+      case 'bench': bench(o.x,o.y); break;
+      case 'post': postboxDraw(o.x,o.y); break;
+      case 'obs': observatoryDraw(o.x,o.y,t); break;
+      case 'villager': ctx.save(); ctx.translate(o.x,o.y); o.v.draw(o.v,t); ctx.restore(); break;
+      case 'player': drawPlayer(t); break;
+    }
+  }
+  if (e.cloud > .02){ for (const c of cloudShadows){ if (inView(c.x,c.y,c.rx)) ell(c.x,c.y,c.rx,c.ry,`rgba(40,50,70,${.07*e.cloud})`,null); } }
+  ctx.restore();
+
+  const rainN = Math.floor(drops.length*e.rain);
+  if (rainN){ ctx.strokeStyle = 'rgba(225,234,244,.6)'; ctx.lineWidth = 1.4; ctx.beginPath(); for (let i=0;i<rainN;i++){ const d=drops[i]; ctx.moveTo(d.x,d.y); ctx.lineTo(d.x-d.l*.12,d.y+d.l); } ctx.stroke(); }
+  if (e.fog > .02){ for (const f of fogs) ell(f.x,f.y,f.rx,f.ry,`rgba(245,245,245,${.34*e.fog})`,null); }
+  if (e.gloom > .005){ ctx.fillStyle = `rgba(58,60,88,${e.gloom})`; ctx.fillRect(0,0,VW,VH); }
+  if (e.sun > .02){ ctx.fillStyle = `rgba(255,226,160,${.08*e.sun})`; ctx.fillRect(0,0,VW,VH); }
+
+  ctx.save(); ctx.translate(-camX,-camY);
+  ctx.globalCompositeOperation = 'lighter';
+  props.forEach(p => {
+    if (p.type !== 'house' || !p.o.v || !p.o.v.talked || !inView(p.x,p.y)) return;
+    const gx = p.x, gy = p.y - (p.o.h||84) + 26;
+    const gr = ctx.createRadialGradient(gx,gy,4,gx,gy,(p.o.w||120)*.8); gr.addColorStop(0,'rgba(255,205,110,.35)'); gr.addColorStop(1,'rgba(255,205,110,0)');
+    ctx.fillStyle = gr; ctx.fillRect(gx-120,gy-120,240,240);
+  });
+  props.forEach((p,pi) => {
+    if (p.type !== 'lantern' || !p.v.talked || !inView(p.x,p.y)) return;
+    const lx = p.x, ly = p.y-68;
+    const gr = ctx.createRadialGradient(lx,ly,2,lx,ly,80); gr.addColorStop(0,'rgba(255,205,110,.55)'); gr.addColorStop(1,'rgba(255,205,110,0)');
+    ctx.fillStyle = gr; ctx.fillRect(lx-80,ly-80,160,160);
+    for (let i=0;i<5;i++){ const a = t*.7+i*1.3+pi; ctx.globalAlpha = .5+.5*Math.sin(t*3+i); circ(lx+Math.sin(a)*36, ly+14+Math.cos(a*1.3)*24, 2, '#ffe08a', null); }
+    ctx.globalAlpha = 1;
+  });
+  ctx.globalCompositeOperation = 'source-over';
+  villagers.forEach(v => {
+    if (!inView(v.x,v.y)) return;
+    const y = v.y-82+Math.sin(t*2.4+v.ph)*2;
+    if (state.near === v && !state.talking) label(v.x,y,v.name,v.color);
+    else if (!v.talked){ rr(v.x-15,y-9,30,18,9,'#fffdf8'); for (let i=0;i<3;i++) circ(v.x-7+i*7,y,1.8,INK,null); }
+    else heart(v.x,y,1.3,'#f2b84b');
+  });
+  if (state.near === obs && !state.talking) label(obs.x, obs.y-150, '들어가서 내 마음 통계 보기', '#ffe2a0');
+  if (inView(postbox.x,postbox.y)) label(postbox.x, postbox.y-104, '마음 우체통', state.near === postbox ? '#ffe2a0' : '#fffdf8');
+  ctx.restore();
+}
+function frame(now){
+  const dt = Math.min(.05,(now-last)/1000); last = now;
+  update(dt); draw(now/1000);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- daily records ---------- */
+const DIM = {
+  when:  ['아침','오후','저녁','밤'],
+  where: ['집','학교','회사','밖·이동 중','온라인'],
+  who:   ['혼자','가족','친구','연인','동료·같은 반','선배·상사·선생님','처음 보는 사람'],
+  what:  ['공부','일','쉬는 중','SNS·영상','대화','집안일','이동 중'],
+};
+const DIM_LABEL = { who:'누구와', where:'어디서', what:'무엇을', when:'언제' };
+const SLEEP = ['5시간 미만','5~7시간','7시간 이상','잘 모르겠어'];
+const ACTS = ['창문 열고 바깥 공기 마시기','물 한 잔 천천히 마시기','좋아하는 노래 한 곡 듣기','집 앞까지만 걸어나가기','누군가에게 짧은 메시지 보내기'];
+const DAY = ['일','월','화','수','목','금','토'];
+const jo = (w,a,b) => { const c = w.charCodeAt(w.length-1); return (c < 0xAC00 || c > 0xD7A3) ? b : ((c-0xAC00)%28 ? a : b); };
+const dkey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const kdate = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d); };
+const dayDiff = (a,b) => Math.round((kdate(b) - kdate(a)) / 864e5);
+function loadDays(){ try { return JSON.parse(localStorage.getItem('maeum-village-days') || '{}') || {}; } catch { return {}; } }
+let memDays = null;
+function getDays(){ const d = loadDays(); if (Object.keys(d).length) return d; return memDays || {}; }
+function saveDayAt(k, fields){
+  const all = getDays(); all[k] = Object.assign({}, all[k], fields, { _t: Date.now() }); memDays = all;
+  try { localStorage.setItem('maeum-village-days', JSON.stringify(all)); } catch {}
+  cloudSave();
+}
+function rec(fields){ Object.assign(J, fields); saveDayAt(dkey(), fields); }
+
+/* ---------- sample data (demo) ---------- */
+function sampleDays(){
+  const r = mulberry32(2026);
+  const pw = (arr, w) => { let x = r()*w.reduce((a,b)=>a+b,0); for (let i=0;i<arr.length;i++){ x -= w[i]; if (x <= 0) return arr[i]; } return arr[arr.length-1]; };
+  const out = {}, now = new Date();
+  for (let i=24; i>=1; i--){
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate()-i), wd = d.getDay();
+    if (r() < .1) continue;
+    const sleep = pw(SLEEP.slice(0,3), wd === 1 ? [.5,.4,.1] : [.18,.47,.35]);
+    let s = 6.2 + (wd===0 ? -2.6 : 0) + (wd===1 ? -1.3 : 0) + ((wd===5||wd===6) ? 1.2 : 0) + (sleep===SLEEP[0] ? -1.8 : sleep===SLEEP[2] ? .8 : 0) + (r()*2-1)*1.1;
+    const score = Math.max(0, Math.min(10, Math.round(s)));
+    const w = score >= 8 ? 0 : score >= 6 ? 1 : score >= 4 ? (r() < .5 ? 4 : 1) : score >= 2 ? 2 : 3;
+    const emo = score >= 7 ? [pw(['평온','설렘'],[.7,.3])] : score >= 4 ? [pw(['지침','답답함','불안','평온'],[.35,.25,.25,.15])] : [pw(['지침','외로움','허무함','슬픔','불안'],[.25,.25,.2,.15,.15]), pw(['무감각','답답함','짜증'],[.3,.4,.3])];
+    const e = { w, score, emo, sleep };
+    if (r() < .9){
+      const who = pw(DIM.who, [.2,.14,.04,.02,.2,.36,.04]);
+      const where = (who === DIM.who[4] || who === DIM.who[5]) ? pw(['회사','학교'],[.65,.35]) : who === '혼자' ? pw(['집','온라인'],[.7,.3]) : pw(['집','밖·이동 중'],[.7,.3]);
+      const what = (who === DIM.who[4] || who === DIM.who[5]) ? pw(['일','공부','대화'],[.6,.25,.15]) : who === '혼자' ? pw(['SNS·영상','쉬는 중','공부'],[.55,.25,.2]) : pw(['대화','집안일'],[.7,.3]);
+      e.low = { when: wd === 0 ? '밤' : pw(DIM.when,[.15,.35,.2,.3]), where, who, what };
+    }
+    if (r() < .85){
+      const who = pw(DIM.who, [.2,.15,.38,.12,.1,.02,.03]);
+      e.high = { when: pw(DIM.when,[.1,.3,.4,.2]), where: who === '혼자' ? pw(['집','밖·이동 중'],[.5,.5]) : pw(['밖·이동 중','집','학교'],[.5,.3,.2]), who, what: who === '혼자' ? pw(['쉬는 중','이동 중'],[.6,.4]) : pw(['대화','쉬는 중'],[.75,.25]) };
+    }
+    if (r() < .75){
+      e.action = pw(ACTS, [.14,.1,.16,.36,.24]);
+      const pb = { [ACTS[3]]:[.72,.18,.03,.07], [ACTS[4]]:[.6,.2,.08,.12], [ACTS[2]]:[.3,.55,.05,.1], [ACTS[0]]:[.45,.4,.0,.15], [ACTS[1]]:[.25,.6,.0,.15] }[e.action];
+      if (i > 1) e.actionResult = pw(['better','same','worse','skip'], pb);
+    }
+    if (r() < .35){ const m = pw(CALM.map(c => c.label), [.3,.3,.2,.2]); e.calm = [{ m, r: pw(['better','same','unsure'], m === CALM[1].label ? [.7,.2,.1] : m === CALM[0].label ? [.55,.35,.1] : [.45,.4,.15]) }]; }
+    if (score <= 4 && r() < .55){ const th = pw(THOUGHTS,[.3,.35,.25,.1]); e.thought = th.text; e.habit = th.habit; }
+    out[dkey(d)] = e;
+  }
+  return out;
+}
+
+/* ---------- analysis ---------- */
+const avgOf = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
+const f1 = x => (Math.round(x*10)/10).toFixed(1);
+function analyze(days){
+  const keys = Object.keys(days).filter(k => typeof days[k].score === 'number').sort();
+  const E = keys.map(k => ({ k, ...days[k] }));
+  const A = { E, n:E.length, avg: avgOf(E.map(e => e.score)) };
+  A.byWd = DAY.map((_,i) => { const s = E.filter(e => kdate(e.k).getDay() === i).map(e => e.score); return { avg:avgOf(s), n:s.length }; });
+  A.dims = {};
+  for (const dim of Object.keys(DIM)){
+    const cats = [...new Set([...DIM[dim], ...E.flatMap(e => [e.low && e.low[dim], e.high && e.high[dim]]).filter(Boolean)])];
+    A.dims[dim] = cats.map(c => ({ c, low: E.filter(e => e.low && e.low[dim] === c).length, high: E.filter(e => e.high && e.high[dim] === c).length })).filter(x => x.low + x.high > 0);
+  }
+  A.lowN = E.filter(e => e.low).length; A.highN = E.filter(e => e.high).length;
+  A.sleep = SLEEP.slice(0,3).map(sl => { const s = E.filter(e => e.sleep === sl).map(e => e.score); return { sl, avg:avgOf(s), n:s.length }; });
+  const rc = {};
+  for (const e of E){ if (!e.action || !e.actionResult) continue; const x = rc[e.action] ||= { a:e.action, tried:0, better:0, same:0, worse:0, skip:0 }; x[e.actionResult]++; if (e.actionResult !== 'skip') x.tried++; }
+  A.recipe = Object.values(rc).filter(x => x.tried).sort((a,b) => (b.better/b.tried) - (a.better/a.tried) || b.tried - a.tried);
+  const ec = {}; for (const e of E) for (const m of (e.emo || [])) ec[m] = (ec[m]||0) + 1;
+  A.emos = Object.entries(ec).sort((a,b) => b[1]-a[1]).slice(0,8);
+  A.emoLowAvg = Object.fromEntries(A.emos.map(([m]) => [m, avgOf(E.filter(e => (e.emo||[]).includes(m)).map(e => e.score))]));
+  const cc = {}; for (const e of E) for (const c of (e.calm || [])){ if (c.r === 'stopped') continue; const x = cc[c.m] ||= { a:c.m, tried:0, better:0 }; x.tried++; if (c.r === 'better') x.better++; }
+  A.calm = Object.values(cc).sort((a,b) => (b.better/b.tried) - (a.better/a.tried) || b.tried - a.tried);
+  const hc = {}; for (const e of E) if (e.habit) hc[e.habit] = (hc[e.habit]||0) + 1;
+  A.habits = Object.entries(hc).sort((a,b) => b[1]-a[1]);
+  return A;
+}
+function umbrella(A){ const top = A.recipe.find(x => x.better/x.tried >= .5); return top ? top.a : '집 앞까지만 걸어나가기'; }
+function forecast(A){
+  if (A.n < 5) return [];
+  const out = [], E = A.E, last = E[E.length-1], ref = dkey();
+  const recent = E.filter(e => dayDiff(e.k, ref) <= 4).slice(-3);
+  if (recent.length === 3 && recent[0].score > recent[1].score && recent[1].score > recent[2].score)
+    out.push({ title:'흐림 주의보', text:`최근 기록 3번 동안 기분 점수가 ${recent.map(e => e.score).join(' → ')}점으로 계속 내려가고 있어요.` });
+  else if (recent.length >= 2 && avgOf(recent.map(e => e.score)) <= A.avg - 1.5)
+    out.push({ title:'흐림 주의보', text:`최근 며칠 평균이 ${f1(avgOf(recent.map(e => e.score)))}점으로, 평소(${f1(A.avg)}점)보다 낮아요.` });
+  const tw = (new Date().getDay() + 1) % 7, t = A.byWd[tw];
+  if (t.n >= 2 && t.avg <= A.avg - 1.2) out.push({ title:`내일은 ${DAY[tw]}요일`, text:`지난 기록에서 ${DAY[tw]}요일 평균은 ${f1(t.avg)}점으로, 평소보다 마음이 무거운 날이 많았어요.` });
+  const short = A.sleep[0];
+  if (last && dayDiff(last.k, ref) <= 1 && last.sleep === SLEEP[0] && short.n >= 2 && short.avg <= A.avg - 1)
+    out.push({ title:'잠이 짧았던 날', text:`잠을 5시간 못 잔 날은 평균 ${f1(short.avg)}점이었어요. 오늘은 조금 일찍 쉬어 보세요.` });
+  const u = umbrella(A); out.forEach(o => o.umbrella = u);
+  return out;
+}
+function discoveries(A){
+  if (A.n < 7) return [];
+  const out = [];
+  const wds = A.byWd.map((x,i) => ({ ...x, i })).filter(x => x.n >= 2).sort((a,b) => a.avg - b.avg);
+  if (wds.length >= 3 && wds[0].avg <= A.avg - 1) out.push({ by:'몽이', text:`${DAY[wds[0].i]}요일 평균 기분이 ${f1(wds[0].avg)}점으로 가장 낮았어요. 전체 평균은 ${f1(A.avg)}점이에요.`, q:`${DAY[wds[0].i]}요일에는 보통 어떤 일이 있나요?` });
+  const whoL = [...A.dims.who].sort((a,b) => b.low - a.low)[0];
+  if (whoL && whoL.low >= 3) out.push({ by:'도담', text:`마음이 무거웠던 순간 ${A.lowN}번 중 ${whoL.low}번은 '${whoL.c}'${whoL.c === '혼자' ? ' 있을 때' : jo(whoL.c,'과','와')+' 함께일 때'}였어요.`, q: whoL.c === '혼자' ? '혼자 있을 때 주로 무엇을 하고 있었나요?' : '그 사람과 있을 때 어떤 생각이나 느낌이 드나요?' });
+  const whoH = [...A.dims.who].sort((a,b) => b.high - a.high)[0];
+  if (whoH && whoH.high >= 3) out.push({ by:'도담', text:`괜찮았던 순간 ${A.highN}번 중 ${whoH.high}번은 '${whoH.c}'${whoH.c === '혼자' ? ' 있을 때' : jo(whoH.c,'과','와')+' 함께일 때'}였어요.`, q:'이런 순간을 이번 주에 한 번 더 만들 수 있을까요?' });
+  const wh = [...A.dims.when].sort((a,b) => b.low - a.low)[0];
+  if (wh && wh.low >= 3 && wh.low / A.lowN >= .4) out.push({ by:'소소', text:`무거운 순간은 '${wh.c}'에 가장 자주 찾아왔어요 (${A.lowN}번 중 ${wh.low}번).`, q:`${wh.c}에 미리 할 수 있는 작은 대비가 있을까요?` });
+  const [s0,,s2] = A.sleep;
+  if (s0.n >= 2 && s2.n >= 2 && s2.avg - s0.avg >= 1) out.push({ by:'느림', text:`7시간 이상 잔 날은 평균 ${f1(s2.avg)}점, 5시간 못 잔 날은 ${f1(s0.avg)}점이었어요.`, q:'잠이 줄어드는 날에는 무슨 일이 있었나요?' });
+  const best = A.recipe[0];
+  if (best && best.tried >= 2 && best.better/best.tried >= .5) out.push({ by:'도담', text:`'${best.a}'${jo(best.a,'을','를')} 해본 ${best.tried}번 중 ${best.better}번은 기분이 나아졌어요.`, q:'비 오는 날을 위한 마음 우산으로 챙겨둘까요?' });
+  return out;
+}
+
+/* ---------- gifts ---------- */
+const QUOTES = [
+  { id:'seneca', text:'우리는 현실보다 상상 속에서 더 자주 괴로워한다.', src:'세네카, 『루킬리우스에게 보낸 편지』', tags:['불안','답답함','letter','bookmark'] },
+  { id:'epictetus', text:'사람을 괴롭히는 것은 일 자체가 아니라, 그 일에 대한 생각이다.', src:'에픽테토스, 『엥케이리디온』', tags:['짜증','답답함','bookmark'] },
+  { id:'marcus1', text:'행복한 삶에 필요한 것은 아주 적다. 그것은 모두 네 안에, 네가 생각하는 방식 안에 있다.', src:'마르쿠스 아우렐리우스, 『명상록』', tags:['평온','설렘','맑음','letter','bookmark'] },
+  { id:'marcus2', text:'영혼은 생각의 색으로 물든다.', src:'마르쿠스 아우렐리우스, 『명상록』', tags:['bookmark'] },
+  { id:'laozi', text:'천 리 길도 발밑에서 시작된다.', src:'노자, 『도덕경』 64장', tags:['지침','무감각','bread'] },
+  { id:'keller', text:'세상은 고통으로 가득하지만, 그것을 이겨내는 일로도 가득하다.', src:'헬렌 켈러, 『낙관주의』', tags:['슬픔','비','천둥','letter'] },
+  { id:'tagore', text:'해를 잃었다고 눈물 흘리면, 별까지 놓치게 된다.', src:'라빈드라나트 타고르, 『길 잃은 새들』', tags:['슬픔','허무함','letter'] },
+  { id:'dickinson', text:'"희망"은 날개 달린 것, 영혼 속에 내려앉아 말없이 노래한다.', src:'에밀리 디킨슨, 「희망은 날개 달린 것」', tags:['허무함','외로움','천둥','letter'] },
+  { id:'kierkegaard', text:'삶은 뒤돌아볼 때 이해되지만, 앞을 향해 살아가야 한다.', src:'쇠렌 키르케고르, 『일기』', tags:['안개','bookmark','letter'] },
+  { id:'alice', text:'어제로는 돌아갈 수 없어. 그때의 나는 다른 사람이었거든.', src:'루이스 캐럴, 『이상한 나라의 앨리스』', tags:['안개','bookmark'] },
+  { id:'emerson', text:'하루를 마쳤으면 그날은 거기서 끝내라. 너는 할 수 있는 만큼 했다.', src:'랄프 왈도 에머슨, 딸에게 보낸 편지', tags:['지침','자책','후회','bread','letter'] },
+  { id:'montaigne', text:'세상에서 가장 큰 일은 자기 자신에게 속할 줄 아는 것이다.', src:'미셸 드 몽테뉴, 『수상록』', tags:['외로움','자책','bookmark','letter'] },
+  { id:'eccl', text:'범사에 기한이 있고 천하 만사가 다 때가 있나니.', src:'『전도서』 3장 1절', tags:['안개','허무함','letter','bookmark'] },
+  { id:'proverb1', text:'비 온 뒤에 땅이 굳어진다.', src:'우리 속담', tags:['비','letter','bread'] },
+  { id:'proverb2', text:'쥐구멍에도 볕 들 날 있다.', src:'우리 속담', tags:['천둥','허무함','bread','letter'] },
+  { id:'proverb3', text:'시작이 반이다.', src:'우리 속담', tags:['지침','무감각','bread'] },
+];
+const MONG_NOTES = [
+  '맑은 날의 너를 만나서 반가웠어. 오늘 기분이 좋았던 이유를 하나쯤 기억해두면, 흐린 날 꺼내 볼 수 있어.',
+  '해도 구름도 있는 하루였구나. 이것저것 섞인 날도 잘 지나온 날이야.',
+  '비 오는 날인데도 우체국까지 와줘서 고마워. 오늘은 우산 아래서 천천히 걸어도 괜찮아.',
+  '요란한 날에 여기까지 온 너, 정말 대단해. 오늘은 버틴 것만으로 충분해.',
+  '잘 모르겠는 날도 소중한 기록이야. 안개는 언젠가 걷혀.',
+];
+const BREADS = [
+  { name:'갓 구운 식빵', note:'반죽도 쉬는 시간이 있어야 부풀어. 쉬는 것도 과정이야.' },
+  { name:'소보로빵', note:'울퉁불퉁해도 충분히 맛있어. 오늘 너의 하루처럼.' },
+  { name:'단팥빵', note:'겉으론 평범해 보여도 안에 단단한 게 들어 있어. 너처럼.' },
+  { name:'크루아상', note:'얇은 결이 여러 겹 쌓여야 바삭해져. 작은 하루들이 쌓이는 중이야.' },
+  { name:'모닝빵', note:'작아도 하루를 시작하기엔 충분해.' },
+];
+function loadGifts(){ try { return JSON.parse(localStorage.getItem('maeum-village-gifts') || '[]') || []; } catch { return []; } }
+let memGifts = [];
+function pickQuote(kind){
+  const got = new Set([...loadGifts(), ...memGifts].slice(-8).map(g => g.qid));
+  const wl = J.weather || '', emo = J.emotions || [];
+  const pool = QUOTES.filter(q => q.tags.includes(kind));
+  const etags = emo.flatMap(emoTags);
+  const score = q => (emo.length && emoTags(emo[0]).some(t => q.tags.includes(t)) ? 1 : 0) + (etags.some(t => q.tags.includes(t)) ? 2 : 0) + (q.tags.some(t => wl.startsWith(t)) ? 1 : 0) + (got.has(q.id) ? -3 : 0) + Math.random()*.9;
+  return pool.sort((a,b) => score(b) - score(a))[0];
+}
+const GIFT_ICON = {
+  letter:'<svg viewBox="0 0 64 44" width="64" height="44" aria-hidden="true"><rect x="2" y="2" width="60" height="40" rx="5" fill="#fffdf8" stroke="#34304a" stroke-width="2.5"/><path d="M3 5 L32 26 L61 5" fill="none" stroke="#34304a" stroke-width="2.5"/><rect x="46" y="8" width="11" height="13" rx="2" fill="#f6b9c4" stroke="#34304a" stroke-width="1.8"/></svg>',
+  bread:'<svg viewBox="0 0 64 44" width="64" height="44" aria-hidden="true"><path d="M6 38 C2 22 10 8 32 8 C54 8 62 22 58 38 Z" fill="#e9b073" stroke="#34304a" stroke-width="2.5"/><path d="M20 18 L26 28 M32 16 L36 28 M44 18 L46 28" stroke="#b8735a" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  bookmark:'<svg viewBox="0 0 44 56" width="44" height="56" aria-hidden="true"><path d="M8 2 H36 V52 L22 42 L8 52 Z" fill="#c9c1e6" stroke="#34304a" stroke-width="2.5"/><circle cx="22" cy="14" r="4" fill="#fffdf8" stroke="#34304a" stroke-width="2"/></svg>',
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+function giftHTML(g){
+  return `<div class="gift ${g.type}">
+    <div class="gift-head">${GIFT_ICON[g.type]}<div><p class="gift-from">${esc(g.from)}</p><h3>${esc(g.title)}</h3></div></div>
+    <blockquote class="quote"><p>${esc(g.quote)}</p><cite>${esc(g.src)}</cite></blockquote>
+    <p class="gift-note">${esc(g.note)}</p>${g.personal ? '<p class="gift-tag">오늘 들려준 이야기를 읽고 쓴 글이에요</p>' : ''}
+  </div>`;
+}
+
+/* A villager writes the gift's note from what the person chose and wrote today (via Claude),
+   and picks the best-fitting line from the fixed quote list. Falls back to the templated note. */
+async function personalizeGift(type, g){
+  const story = [];
+  if (J.weather) story.push(`마음 날씨: ${J.weather}${typeof J.score === 'number' ? ` (${J.score}/10)` : ''}`);
+  if (J.emotions && J.emotions.length) story.push(`고른 감정(큰 순서): ${J.emotions.join(', ')}`);
+  if (J.low) story.push(`가장 무거웠던 순간: ${J.low.when}, ${J.low.where}, ${J.low.who}와(과), ${J.low.what}`);
+  if (J.high) story.push(`괜찮았던 순간: ${J.high.when}, ${J.high.where}, ${J.high.who}, ${J.high.what}`);
+  for (const n of (J.notes || [])) story.push(`${n.by}에게 직접 쓴 이야기: ${n.said.join(' / ')}`);
+  if (J.action) story.push(`해보기로 한 작은 행동: ${J.action}`);
+  if (J.thought) story.push(`자주 들리는 생각: "${J.thought}"${J.reframe ? ` → 고른 대안 문장: "${J.reframe}"` : ''}`);
+  if (!story.length) return null;
+  const sample = await getSample();
+  if (!sample) return null;
+  const who = { letter:['몽이','우체부 토끼','편지'], bread:['도담','빵집 곰',`${g.title.replace('에 꽂힌 쪽지','')}에 꽂은 쪽지`], bookmark:['소소','도서관 부엉이','책갈피 뒷면 메모'] }[type];
+  const pool = QUOTES.filter(x => x.tags.includes(type));
+  clearUI();
+  D.text.textContent = `${who[0]}${jo(who[0],'이','가')} ${type === 'letter' ? '편지를 쓰고' : type === 'bread' ? '쪽지를 적고' : '책갈피에 글을 적고'} 있어…`;
+  const c = aiCtl = new AbortController();
+  try {
+    const r = await sample.json(`너는 우울감을 겪는 사람을 위한 마음 돌봄 게임 "내 마음 마을"의 ${who[1]} ${who[0]}야. 오늘 찾아온 사람에게 줄 ${who[2]}를 써.
+
+오늘 이 사람의 기록:
+${story.join('\n')}
+
+쓰는 법
+- 다정한 반말로 2~3문장, 130자 이내. 이모지 없이.
+- 이 사람이 오늘 고르거나 적은 구체적인 내용 하나를 꼭 짚어서, 그 마음을 알아주고 오늘을 지나온 것을 인정해 줘.
+- 충고, 해결책, 진단, "힘내" 같은 상투적인 말은 쓰지 마. 기록에 없는 사실을 지어내지 마.
+${type === 'bread' && J.action ? `- 마지막에 "${J.action}"를 부담 없이 해보도록 가볍게 응원해 줘. 못 해도 괜찮다는 느낌으로.\n` : ''}${type === 'bookmark' && J.reframe ? `- 이 사람이 고른 대안 문장 "${J.reframe}"을 따옴표로 그대로 넣어 줘.\n` : ''}- 자해나 자살을 암시하는 내용이 있으면, 걱정을 전하고 자살예방 상담전화 109에 연락해 보길 권해 줘.
+
+그리고 아래 문구 목록에서 오늘 이 사람에게 가장 어울리는 것 하나의 id를 골라. 목록에 없는 문구를 만들지 마.
+${pool.map(x => `${x.id}: ${x.text} (${x.src})`).join('\n')}
+
+JSON만: {"note":"...","qid":"..."}`, { modelTier:'quick', signal:c.signal });
+    const note = r && typeof r.note === 'string' ? r.note.trim() : '';
+    if (!note) return null;
+    return { note: note.slice(0, 220), q: pool.find(x => x.id === (r && r.qid)) || null };
+  } catch (e){
+    if (e && ['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)) sampleOff = true;
+    return null;
+  }
+}
+async function giveGift(type){
+  if (J.gifts && J.gifts[type]) return;
+  const q = pickQuote(type);
+  let g;
+  if (type === 'letter'){
+    const e = (J.emotions || [])[0];
+    const note = MONG_NOTES[state.weather ? WEATHERS.indexOf(state.weather) : 1] + (e ? ` 오늘 네가 고른 '${e}'${jo(e,'이라는','라는')} 마음은 내가 잘 접어서 보관해둘게.` : '');
+    g = { type, from:'몽이가 편지를 건넸어요', title:'오늘 너에게 온 편지', note };
+  } else if (type === 'bread'){
+    const b = BREADS[Math.floor(Math.random()*BREADS.length)];
+    const note = b.note + ' ' + (J.action ? `오늘 고른 '${J.action}', 이 빵 먹고 가볍게 해보자. 못 해도 괜찮아.` : '배가 고프면 마음도 더 무거워져. 오늘은 꼭 뭐라도 챙겨 먹자.');
+    g = { type, from:'도담이 빵을 건넸어요', title:`${b.name}에 꽂힌 쪽지`, note };
+  } else {
+    g = { type, from:'소소가 책갈피를 건넸어요', title:'생각의 책갈피', note: J.reframe ? `뒷면에는 네가 고른 문장을 적어뒀어. "${J.reframe}"` : '무거운 문장이 머릿속에 들리면 이 책갈피를 꺼내 봐.' };
+  }
+  let quote = q;
+  const pz = await personalizeGift(type, g);
+  if (pz){ g.note = pz.note; if (pz.q) quote = pz.q; g.personal = true; }
+  Object.assign(g, { qid:quote.id, quote:quote.text, src:quote.src, d:dkey() });
+  (J.gifts ||= {})[type] = true;
+  memGifts.push(g);
+  try { const all = loadGifts(); all.push(g); localStorage.setItem('maeum-village-gifts', JSON.stringify(all.slice(-60))); } catch {}
+  cloudSave();
+  $('#giftBody').innerHTML = giftHTML(g);
+  await openModal($('#gift'));
+}
+
+/* ---------- dialogue engine ---------- */
+const D = { box:$('#dialog'), name:$('#dName'), role:$('#dRole'), text:$('#dText'), extra:$('#dExtra'), choices:$('#dChoices'), next:$('#dNext'), back:$('#dBack') };
+let typing = null;
+function speaker(v){ D.name.textContent = v.name; D.role.textContent = v.role; D.box.style.setProperty('--who', v.color); }
+function typeText(txt){
+  return new Promise(res => {
+    if (typing) typing.finish();
+    if (reduceMotion){ D.text.textContent = txt; return res(); }
+    const chars = [...txt]; let i = 0; D.text.textContent = '';
+    const id = setInterval(() => { i++; D.text.textContent = chars.slice(0,i).join(''); if (i >= chars.length){ clearInterval(id); typing = null; res(); } }, 24);
+    typing = { finish(){ clearInterval(id); D.text.textContent = txt; typing = null; res(); } };
+  });
+}
+D.text.addEventListener('click', () => typing && typing.finish());
+function clearUI(){ D.choices.replaceChildren(); D.extra.replaceChildren(); D.next.hidden = true; D.next.onclick = null; D.back.hidden = true; }
+function mkBtn(txt,cls){ const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; return b; }
+async function _say(txt){
+  clearUI(); D.next.hidden = false; typeText(txt); D.next.focus({preventScroll:true});
+  await new Promise(res => { D.next.onclick = () => { if (typing) typing.finish(); else res(); }; });
+}
+async function _choose(txt, opts, other){
+  clearUI(); await typeText(txt);
+  return new Promise(res => {
+    opts.forEach((o,i) => { const b = mkBtn(o,'choice'); b.onclick = () => res(i); D.choices.appendChild(b); });
+    if (other){ const b = mkBtn(other.label,'choice other'); b.onclick = () => otherBox(res, other.ph || '직접 적어줘', b); D.choices.appendChild(b); }
+    D.choices.firstChild.focus({preventScroll:true});
+  });
+}
+async function _chooseChips(txt, opts, ends, other){
+  clearUI(); await typeText(txt);
+  return new Promise(res => {
+    const wrap = document.createElement('div'); wrap.className = 'chips' + (ends ? ' score' : '');
+    opts.forEach((o,i) => { const c = mkBtn(o,'chip'); c.onclick = () => res(i); wrap.appendChild(c); });
+    if (other){ const c = mkBtn('기타 · 직접 쓰기','chip other'); c.onclick = () => otherBox(res, other, wrap); wrap.appendChild(c); }
+    D.choices.appendChild(wrap);
+    if (ends){ const l = document.createElement('div'); l.className = 'scale-lab'; l.innerHTML = `<span>${ends[0]}</span><span>${ends[1]}</span>`; D.choices.appendChild(l); }
+    wrap.firstChild.focus({preventScroll:true});
+  });
+}
+async function _chooseMulti(txt, groups, max){
+  clearUI(); await typeText(txt);
+  return new Promise(res => {
+    const sel = [], btns = [];
+    const box = document.createElement('div'); box.className = 'emo-groups';
+    const count = document.createElement('span'); count.className = 'emo-count';
+    const ok = mkBtn('이걸로 할게','btn primary'); ok.disabled = true;
+    const skip = mkBtn('넘어갈래','btn ghost');
+    const sync = () => { btns.forEach(b => b.setAttribute('aria-pressed', String(sel.includes(b.textContent)))); ok.disabled = !sel.length; count.textContent = sel.length ? `${sel.length} / ${max} · 고른 순서대로 기록돼요` : `${max}개까지 고를 수 있어요`; };
+    for (const g of groups){
+      const sec = document.createElement('div'); sec.className = 'emo-group';
+      const h = document.createElement('p'); h.className = 'emo-g'; h.textContent = g.label; h.hidden = !g.label;
+      const wrap = document.createElement('div'); wrap.className = 'chips';
+      for (const o of g.items){
+        const c = mkBtn(o,'chip');
+        c.onclick = () => { const at = sel.indexOf(o); if (at >= 0) sel.splice(at,1); else { if (sel.length >= max){ count.textContent = `${max}개까지 고를 수 있어. 하나를 빼고 골라줘.`; return; } sel.push(o); } sync(); };
+        btns.push(c); wrap.appendChild(c);
+      }
+      sec.append(h, wrap); box.appendChild(sec);
+    }
+    const add = mkBtn('+ 직접 쓰기','chip other');
+    add.onclick = () => otherBox(r => { const t = r.other.slice(0,12); if (!btns.some(b => b.textContent === t)){ const c = mkBtn(t,'chip'); c.onclick = () => { const at = sel.indexOf(t); if (at >= 0) sel.splice(at,1); else { if (sel.length >= max){ count.textContent = `${max}개까지 고를 수 있어. 하나를 빼고 골라줘.`; return; } sel.push(t); } sync(); }; btns.push(c); add.before(c); } D.choices.querySelector('.other-row')?.remove(); if (!sel.includes(t)){ if (sel.length >= max){ count.textContent = `${max}개까지 고를 수 있어. 하나를 빼고 골라줘.`; return; } sel.push(t); } sync(); D.choices.querySelector('.other-row')?.remove(); }, '목록에 없는 감정을 적어줘', box);
+    box.lastElementChild.querySelector('.chips').appendChild(add);
+    const row = document.createElement('div'); row.className = 'row emo-row'; row.append(count, skip, ok);
+    D.choices.append(box, row); sync();
+    ok.onclick = () => res(sel.slice()); skip.onclick = () => res([]);
+    btns[0].focus({preventScroll:true});
+  });
+}
+function _breathe(cycles){
+  clearUI();
+  D.text.textContent = '원이 커질 때 코로 들이쉬고, 작아질 때 입으로 천천히 내쉬어.';
+  const el = document.createElement('div'); el.className = 'breath';
+  el.innerHTML = '<div class="orb"></div><p class="breath-label">준비…</p>';
+  D.extra.appendChild(el);
+  const orb = el.querySelector('.orb'), lab = el.querySelector('.breath-label');
+  const stop = mkBtn('그만할래','btn ghost'); const row = document.createElement('div'); row.className = 'row'; row.append(stop); D.choices.append(row);
+  return new Promise(res => {
+    let n = 0; const timers = [];
+    const done = () => { timers.forEach(clearTimeout); res(n > 0); };
+    stop.onclick = done;
+    const cycle = () => {
+      n++; lab.textContent = `들이쉬기 · ${n} / ${cycles}`; orb.style.transitionDuration = '4s'; orb.classList.add('in');
+      timers.push(setTimeout(() => {
+        lab.textContent = `내쉬기 · ${n} / ${cycles}`; orb.style.transitionDuration = '6s'; orb.classList.remove('in');
+        timers.push(setTimeout(() => { if (n < cycles) cycle(); else { lab.textContent = '잘했어'; timers.push(setTimeout(done, 900)); } }, 6000));
+      }, 4000));
+    };
+    timers.push(setTimeout(cycle, 900));
+  });
+}
+
+/* ---------- writing your own answer + talking with villagers (Claude) ---------- */
+const val = (r, list) => typeof r === 'number' ? list[r] : r.other;
+function otherBox(res, placeholder, after){
+  D.choices.querySelector('.other-row')?.remove();
+  const row = document.createElement('div'); row.className = 'other-row';
+  const inp = document.createElement('input'); inp.type = 'text'; inp.id = 'otherText'; inp.maxLength = 40; inp.placeholder = placeholder; inp.setAttribute('aria-label', placeholder);
+  const ok = mkBtn('확인','btn primary small');
+  const go = () => { const v = inp.value.trim(); if (v) res({ other:v }); else inp.focus(); };
+  ok.onclick = go; inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); go(); } });
+  row.append(inp, ok);
+  if (after) after.after(row); else D.choices.appendChild(row);
+  inp.focus({preventScroll:true});
+}
+const RISK = /죽고\s*싶|죽을래|죽어\s*버리|자살|사라지고\s*싶|없어지고\s*싶|자해|살기\s*싫|살고\s*싶지\s*않|끝내고\s*싶/;
+// Outside claude.ai (e.g. on Vercel) there is no window.claude, so the same sample()/sample.json() shape is served by /api/ai (Gemini).
+function serverSample(){
+  const ask = async (messages, json, signal) => {
+    const r = await fetch('api/ai', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ messages, json }), signal });
+    if (!r.ok) throw Object.assign(new Error('ai ' + r.status), { code: r.status === 404 || r.status === 503 ? 'sampling_disabled' : 'ai_error' });
+    return (await r.json()).text;
+  };
+  const wrap = p => p.catch(e => { throw (e && e.name === 'AbortError') ? Object.assign(e, { code:'cancelled' }) : e; });
+  const sample = (msgs, opts = {}) => wrap(ask(msgs, false, opts.signal).then(text => { if (opts.onText) opts.onText({ text }); return { text }; }));
+  sample.json = (prompt, opts = {}) => wrap(ask([{ role:'user', content:prompt }], true, opts.signal).then(text => JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ''))));
+  return sample;
+}
+const sampleP = (window.claude && typeof window.claude.use === 'function')
+  ? Promise.resolve(window.claude.use('sample')).catch(() => null)
+  : Promise.resolve(location.protocol.startsWith('http') ? serverSample() : null);
+let sampleOff = false, aiCtl = null, epoch = 0;
+async function getSample(){ if (sampleOff) return null; return await sampleP; }
+const PERSONA = {
+  mong: '우체부 토끼 몽이. 밝고 다정하며, 편지를 전하듯 마음을 소중히 받아 적는다.',
+  dodam: '빵집 곰 도담. 푸근하고 느긋하며, 빵 반죽처럼 천천히 기다려 준다.',
+  soso: '도서관 부엉이 소소. 차분하고 조용하며, 생각을 책처럼 함께 읽어 본다.',
+  gasi: '정원사 고슴도치 가시. 수줍지만 따뜻하며, 다정한 말을 꽃처럼 키운다.',
+  neurim: '호숫가 거북 느림. 아주 느리고 고요하며, 지금 여기에 머물게 돕는다.',
+};
+const FALLBACK = '말해줘서 고마워. 그런 일이 있었구나. 네가 적어준 이야기는 오늘 기록에 잘 남겨둘게.';
+function todayContext(){
+  const p = [];
+  if (J.weather) p.push(`마음 날씨: ${J.weather}`);
+  if (typeof J.score === 'number') p.push(`기분 점수: ${J.score}/10`);
+  if (J.emotions && J.emotions.length) p.push(`고른 감정: ${J.emotions.join(', ')}`);
+  if (J.low) p.push(`가장 무거웠던 순간: ${J.low.when}, ${J.low.where}, ${J.low.who}, ${J.low.what}`);
+  return p.join('\n') || '아직 기록 없음';
+}
+// Each villager leans on one evidence-based counselling approach; the shared rules keep every reply safe and person-centred.
+const METHOD = {
+  mong: '내담자 중심 상담(로저스)의 공감적 반영과 DBT의 타당화. 사용자가 쓴 말 속 감정을 다른 말로 되비춰 주고, 그렇게 느끼는 게 그럴 만하다고 알려줘.',
+  dodam: '동기강화상담의 OARS(열린 질문, 인정, 반영, 요약)와 행동활성화. 그때의 상황과 행동, 그 뒤의 기분을 천천히 함께 살피고, 작은 노력도 구체적으로 인정해 줘.',
+  soso: '인지행동치료의 소크라테스식 질문. 생각과 사실을 구분해 보도록 돕되, 생각이 틀렸다고 말하지 마. "그 생각을 뒷받침하는 것과 그렇지 않은 것", "친구라면 뭐라고 할까" 같은 질문을 한 번에 하나만.',
+  gasi: '자기자비(크리스틴 네프)의 세 요소: 나에게 친절하기, 누구나 그럴 수 있다는 보편적 인간성, 감정을 부풀리지도 외면하지도 않는 마음챙김. 스스로를 탓하는 마음을 부드럽게 받아줘.',
+  neurim: '마음챙김과 수용전념치료(ACT). 감정을 없애려 하기보다 알아차리고 머물 자리를 만들어 주고, 생각과 한 발 떨어져 보기, 지금 숨이나 몸의 감각으로 돌아오기를 부드럽게 권해.',
+};
+function rulesFor(v, topic, n){
+  return `너는 우울감을 겪는 사람을 위한 마음 돌봄 게임 "내 마음 마을"의 주민이야. 캐릭터: ${PERSONA[v.id]}
+지금 사용자에게 "${topic}"라고 물었고, 사용자와 이야기를 나누고 있어. 그 주민으로서, 따뜻한 상담자처럼 답해.
+
+주로 쓰는 방법: ${METHOD[v.id]}
+
+상담하듯 답하는 원칙
+- 다정한 반말, 2~4문장, 전체 200자 이내. 이모지, 목록, 심리학 용어나 이론 이름은 쓰지 마. 방법은 말투에 자연스럽게 녹여.
+- 먼저 사용자가 쓴 말 속 감정과 상황을 구체적으로 되비춰 주고, 그렇게 느끼는 게 이해된다고 알려줘. 쓰지 않은 원인이나 해석을 단정하지 마. 앞에서 나눈 이야기를 기억하고 이어서 말해.
+- 충고, 해결책 나열, "힘내" 같은 상투적인 응원, 진단, 약 이야기는 하지 마. 사용자가 직접 방법을 물으면 작은 것 하나만 제안하고, 해볼지는 사용자가 정하게 해.
+- 질문은 한 번에 하나만, 열린 질문으로. 매번 질문으로 끝낼 필요는 없어. 많이 힘들어 보이면 질문 없이 곁에 있어 주는 말로 끝내도 돼. 대답하지 않아도 괜찮다는 느낌을 줘.
+${n % 4 === 3 ? '- 이야기가 꽤 이어졌어. 이번엔 지금까지 들은 이야기를 한두 문장으로 짧게 정리해 주고, 그 안에서 사용자가 보여준 힘이나 노력 하나를 짚어 줘.\n' : ''}- 사용자가 자해, 자살, 사라지고 싶은 마음을 내비치면 질문 대신 진심으로 걱정을 전하고, 혼자 견디지 말고 자살예방 상담전화 109(24시간)에 연락하거나 가까운 사람에게 지금 알리길 권해.
+- 너는 전문 상담사가 아니라 마을 주민이야. 무거운 이야기가 오래 이어지면 전문가와도 이야기해 보길 부드럽게 권해도 좋아.
+
+오늘 기록(참고용):
+${todayContext()}`;
+}
+async function villagerReply(v, topic, turns, text){
+  const sample = await getSample();
+  if (!sample){ await typeText(FALLBACK); return { text:FALLBACK, ai:false }; }
+  const ctlAI = aiCtl = new AbortController();
+  D.text.textContent = `${v.name}${jo(v.name,'이','가')} 네 이야기를 읽고 있어…`;
+  const rules = rulesFor(v, topic, turns.length/2), recent = turns.slice(-16);
+  const cut = turns.length > recent.length ? '\n\n(앞의 대화 일부는 생략됐어)' : '';
+  const msgs = recent.length
+    ? [{ role:'user', content: rules + cut + '\n\n사용자: ' + recent[0].content }, ...recent.slice(1), { role:'user', content:text }]
+    : [{ role:'user', content: rules + '\n\n사용자: ' + text }];
+  try {
+    const out = await sample(msgs, { modelTier:'quick', cache:false, signal:ctlAI.signal, onText:({ text }) => { if (!ctlAI.signal.aborted) D.text.textContent = text; } });
+    return { text:out.text, ai:true };
+  } catch (e){
+    if (e && e.code === 'cancelled') return { text:'', ai:false, cancelled:true };
+    if (e && ['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)) sampleOff = true;
+    const t = (e && e.text) || FALLBACK; D.text.textContent = t; return { text:t, ai:false };
+  }
+}
+function freeInput(placeholder, follow){
+  return new Promise(res => {
+    D.choices.replaceChildren();
+    const box = document.createElement('div'); box.className = 'free';
+    const ta = document.createElement('textarea'); ta.id = 'freeText'; ta.rows = 3; ta.maxLength = 400; ta.placeholder = placeholder; ta.setAttribute('aria-label', placeholder);
+    const note = document.createElement('p'); note.className = 'free-note';
+    note.textContent = '쓰고 싶은 만큼만 적어도 괜찮아요. 적은 내용은 이 브라우저에 저장되고, 주민의 답장을 위해 AI에게 전달돼요.';
+    const row = document.createElement('div'); row.className = 'row';
+    const skip = mkBtn(follow ? '이제 됐어' : '넘어갈래','btn ghost');
+    const send = mkBtn(follow ? '더 이야기하기' : '이야기하기','btn primary'); send.disabled = true;
+    ta.addEventListener('input', () => { send.disabled = !ta.value.trim(); });
+    skip.onclick = () => res(null); send.onclick = () => res(ta.value.trim());
+    row.append(skip, send); box.append(ta, note, row); D.choices.appendChild(box);
+    ta.focus({preventScroll:true});
+  });
+}
+async function _talkFree(v, question){
+  const ep = epoch, stale = () => ep !== epoch;
+  clearUI(); await typeText(question);
+  const turns = [], said = [];
+  for (let round = 0; ; round++){
+    const text = await freeInput(round === 0 ? '여기에 편하게 적어줘. 한두 줄이면 충분해.' : '더 하고 싶은 말이 있으면 적어줘.', round > 0);
+    if (stale()) return new Promise(() => {});
+    if (text === null) break;
+    said.push(text);
+    const bub = document.createElement('p'); bub.className = 'said'; bub.textContent = text;
+    D.extra.replaceChildren(bub); D.choices.replaceChildren();
+    const r = await villagerReply(v, question, turns, text);
+    if (stale() || r.cancelled) return new Promise(() => {});
+    turns.push({ role:'user', content:text }, { role:'assistant', content:r.text });
+    if (RISK.test(text)){ J.safety = true; await openModal($('#safety')); if (stale()) return new Promise(() => {}); }
+    if (!r.ai){ D.next.hidden = false; D.next.focus({preventScroll:true}); await new Promise(res => { D.next.onclick = () => { if (typing) typing.finish(); else res(); }; }); if (stale()) return new Promise(() => {}); break; }
+  }
+  D.extra.replaceChildren();
+  return { said, replies: turns.filter(t => t.role === 'assistant').map(t => t.content) };
+}
+async function _readThought(text){
+  const ep = epoch;
+  clearUI();
+  const fallback = { habit:null, explain:'', alts:['이 생각이 들 만큼 요즘 지쳐 있었나 봐','생각은 사실과 다를 수도 있어','지금은 이렇게 느껴도, 다르게 볼 여지도 있어'] };
+  const sample = await getSample();
+  if (!sample) return fallback;
+  const c = aiCtl = new AbortController();
+  D.text.textContent = '소소가 그 문장을 천천히 읽고 있어…';
+  const HABITS = ['지나친 일반화','독심술','미래 예언','개인화','흑백논리','감정적 추론','당위 진술','낙인찍기'];
+  try {
+    const r = await sample.json(`우울감을 겪는 사람이 머릿속에서 자주 듣는 문장이야: "${text}"
+1) 인지행동치료의 생각 습관 가운데 가장 가까운 하나를 [${HABITS.join(', ')}]에서 골라. 뚜렷하지 않으면 null.
+2) 그 습관이 무엇인지 다정한 반말 한 문장(50자 이내)으로 설명해.
+3) 그 사람이 지금 받아들일 수 있을 만한 균형 잡힌 대안 문장 3개를 1인칭 반말로, 각 30자 이내로 써. 억지로 긍정적인 말은 피해.
+자해나 자살을 암시하면 habit을 "위기"로 해.
+JSON만: {"habit":"독심술","explain":"...","alts":["...","...","..."]}`, { modelTier:'quick', signal:c.signal });
+    if (ep !== epoch) return new Promise(() => {});
+    const alts = Array.isArray(r && r.alts) ? r.alts.map(String).filter(Boolean).slice(0,3) : [];
+    return { habit: r && typeof r.habit === 'string' ? r.habit : null, explain: r && r.explain ? String(r.explain) : '', alts: alts.length ? alts : fallback.alts };
+  } catch (e){
+    if (ep !== epoch || (e && e.code === 'cancelled')) return new Promise(() => {});
+    if (e && ['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)) sampleOff = true;
+    return fallback;
+  }
+}
+const talkFree = (v, q) => guarded(() => _talkFree(v, q), true);
+const readThought = t => guarded(() => _readThought(t), true);
+const CHAT_Q = {
+  mong: '그래, 무슨 이야기든 좋아. 지금 마음에 남아 있는 걸 편하게 들려줘.',
+  dodam: '차 한 잔 더 따라줄게. 오늘 있었던 일 중에 더 꺼내고 싶은 게 있어?',
+  soso: '조용히 들을게. 요즘 머릿속을 맴도는 생각이 있으면 들려줘.',
+  gasi: '화분 옆에 앉아. 요즘 너 자신한테 어떤 말을 하고 있는지 들려줄래?',
+  neurim: '…천천히 해. 지금 이 순간 마음이 어떤지, 떠오르는 대로 말해줘.',
+};
+function keepNote(by, topic, res){ if (res && res.said && res.said.length) rec({ notes: [...(J.notes || []), { by, topic, said:res.said, replies:res.replies }] }); }
+
+/* ---------- going back ---------- */
+// Every answer is remembered. "이전으로" replays the conversation from the start with all answers but the last one,
+// skipping lines silently, so the previous question is asked again and everything after it is undone.
+const BACK = Symbol('back');
+const STOP = Symbol('stop'); // "오늘은 여기까지": end the current conversation, keeping what was already recorded
+const ctl = { answers:[], replay:[], reject:null, skipTo:false, stop:false };
+const replaying = () => ctl.replay.length > 0 || ctl.skipTo;
+function guarded(run, isAnswer){
+  if (ctl.stop) return Promise.reject(STOP);
+  if (!isAnswer && replaying()) return Promise.resolve();
+  if (ctl.replay.length){ const v = ctl.replay.shift(); ctl.answers.push(v); return Promise.resolve(v); }
+  ctl.skipTo = false;
+  return new Promise((res, rej) => {
+    ctl.reject = rej;
+    run().then(v => { if (ctl.reject !== rej) return; ctl.reject = null; if (isAnswer) ctl.answers.push(v); res(v); });
+    D.back.hidden = ctl.answers.length === 0;
+  });
+}
+D.back.addEventListener('click', () => { if (!ctl.reject) return; epoch++; if (aiCtl) aiCtl.abort(); const r = ctl.reject; ctl.reject = null; if (typing) typing.finish(); r(BACK); });
+const say = txt => guarded(() => _say(txt), false);
+const choose = (txt, opts, other) => guarded(() => _choose(txt, opts, other), true);
+const chooseChips = (txt, opts, ends, other) => guarded(() => _chooseChips(txt, opts, ends, other), true);
+const chooseMulti = (txt, opts, max) => guarded(() => _chooseMulti(txt, opts, max), true);
+const breathe = n => guarded(() => _breathe(n), true);
+function restoreDays(str){ memDays = JSON.parse(str); try { localStorage.setItem('maeum-village-days', str); } catch {} }
+
+/* ---------- villager scripts ---------- */
+async function mongScript(){
+  const days = getDays(), today = dkey();
+  const prev = Object.keys(days).filter(k => k < today).sort(), lastK = prev[prev.length-1];
+  if (!lastK){
+    await say('어서 와! "내 마음 마을"에 온 걸 환영해. 여긴 마을 입구에 있는 우리 집이자 우체국이야. 나는 우체부 몽이야.');
+    await say('이 마을에선 매일 마음 날씨를 기록해. 며칠이 쌓이면 관측소에서 네 마음이 언제, 누구와 있을 때 흐려지는지 같이 살펴볼 수 있어.');
+  } else {
+    const gap = dayDiff(lastK, today);
+    if (gap >= 3) await say(`${gap}일 만이네! 다시 와줘서 반가워. 기록이 빠진 날이 있어도 괜찮아. 힘든 날엔 오기 어려운 게 당연하거든.`);
+    else await say('또 와줬구나, 반가워! 오늘도 마음 날씨부터 살펴보자.');
+    if (phqDue()) await say(loadPhq().length ? '참, 오늘은 2주에 한 번 하는 마음 정기검진 날이야. 마음 내킬 때 입구 옆 관측소에 들러줘.' : '참, 관측소에 2주마다 하는 마음 정기검진이 생겼어. 마음 내킬 때 한번 들러봐.');
+    const fc = forecast(analyze(days));
+    if (fc.length){
+      await say(`관측소에서 소식이 왔어. ${fc[0].text}`);
+      await say(`그럴 땐 '${fc[0].umbrella}' 같은 마음 우산을 미리 챙겨두면 좋아. 자세한 건 입구 옆 관측소에서 볼 수 있어.`);
+    }
+  }
+  await say('마음 날씨를 보기 전에, 몸부터 살짝 살펴보자. 잠을 어떻게 잤는지에 따라 마음 날씨도 달라지곤 하거든.');
+  const sl = await chooseChips('어젯밤엔 잘 잤어? 대충 몇 시간쯤 잤는지 골라줘.', SLEEP);
+  rec({ sleep: sl === 3 ? null : SLEEP[sl] });
+  await say([
+    '잠이 좀 부족했구나. 오늘은 무리하지 말고 천천히 걷자.',
+    '그럭저럭 잤구나. 그럼 이제 마음 쪽을 볼까?',
+    '푹 잤구나, 다행이다! 그럼 이제 마음 쪽을 볼까?',
+    '괜찮아, 잘 기억 안 나는 날도 있지. 그럼 이제 마음 쪽을 볼까?',
+  ][sl]);
+  const wi = await choose('오늘 너의 마음 날씨는 어때?', WEATHERS.map(w => `${w.label} (${w.desc})`));
+  const w = WEATHERS[wi]; state.weather = w; rec({ w:wi }); J.weather = w.label;
+  await say(w.reply);
+  const sc = await chooseChips('숫자로 하면 오늘 기분은 몇 점쯤이야?', Array.from({length:11},(_,i)=>String(i)), ['0 아주 무거움','10 아주 가벼움']);
+  rec({ score:sc });
+  const ems = await chooseMulti('그 날씨 안에는 어떤 감정들이 섞여 있어? 가장 큰 감정부터 다섯 개까지 골라봐.', EMO_GROUPS, 5);
+  rec({ emo:ems }); J.emotions = ems;
+  if (ems.length){
+    await say(`${ems.join(', ')}.\n감정에 이름을 붙여주면 막연하던 마음이 조금 또렷해진대.`);
+    const gl = emoGroup(ems[0]) ? emoGroup(ems[0]).label : '';
+    const extra = {
+      '나를 향한 마음':'스스로를 탓하는 마음이 크구나. 오늘은 정원 옆 가시네 집에도 꼭 들러줘. 가시가 너한테 해줄 말이 있대.',
+      '지친 마음':'많이 지쳤구나. 오늘은 다 하려고 하지 않아도 돼. 호숫가 느림네 집에서 잠깐 쉬어 가도 좋아.',
+      '불안한 마음':'불안할 땐 생각이 앞서 달려가곤 해. 소소네 도서관에서 그 생각들을 천천히 같이 읽어볼 수 있어.',
+      '화나는 마음':'답답하고 화나는 마음도 소중한 신호야. 무엇이 나를 건드렸는지 도담이랑 같이 돌아보자.',
+    }[gl];
+    if (extra) await say(extra);
+  }
+  else await say('괜찮아. 이름 붙이기 어려운 날도 있어.');
+  const mt = '오늘 마음에 대해 조금 더 하고 싶은 말이 있으면 들려줘. 없으면 넘어가도 괜찮아.';
+  keepNote('몽이', mt, await talkFree(villagers[0], mt));
+  if (w.heavy || sc <= 3){
+    await say('마음에 비가 많이 올 땐, 생각이 아주 깊은 곳까지 내려가기도 해. 그래서 꼭 물어보고 싶은 게 있어.');
+    const s = await choose('혹시 요즘, 사라지고 싶거나 죽고 싶다는 생각이 든 적 있어?', ['아니, 그런 건 아니야','가끔 그런 생각이 들어','자주 그래','대답하고 싶지 않아']);
+    if (s === 1 || s === 2){
+      J.safety = true;
+      await say('말해줘서 정말 고마워. 그 마음은 혼자 들고 있기엔 너무 무거워.');
+      if (!replaying()) await openModal($('#safety'));
+      await say('마을을 걷는 동안에도, 걷고 난 뒤에도 기댈 곳이 있다는 걸 꼭 기억해줘. 위쪽 "도움이 필요할 때" 버튼은 언제든 열 수 있어.');
+    } else if (s === 3) await say('괜찮아. 혹시 그런 마음이 들면 위쪽 "도움이 필요할 때" 버튼을 눌러줘.');
+    else await say('다행이다. 그래도 마음이 무거운 날이니까 오늘은 천천히 걷자.');
+  }
+  await say('오늘 마음 날씨는 잘 적어뒀어. 이제 큰길을 따라 올라가 봐. 도담네 빵집에서는 오늘 있었던 일을 같이 돌아볼 거야.');
+  await say('아, 나가기 전에 이거 받아. 오늘 너한테 온 편지야.');
+  await giveGift('letter');
+}
+async function moment(label){
+  const a = await chooseChips(`${label}은 언제였어?`, DIM.when);
+  const b = await chooseChips('어디에 있었어?', DIM.where, null, '어디였는지 적어줘 (예: 학원, 카페)');
+  const c = await chooseChips('누구와 있었어?', DIM.who, null, '누구였는지 적어줘 (예: 룸메이트, 이름 대신 관계로)');
+  const d = await chooseChips('무엇을 하고 있었어?', DIM.what, null, '무엇을 하고 있었는지 적어줘 (예: 아르바이트)');
+  return { when:DIM.when[a], where:val(b, DIM.where), who:val(c, DIM.who), what:val(d, DIM.what) };
+}
+const withWho = who => who === '혼자' ? '혼자' : `${who}${jo(who,'과','와')} 함께`;
+async function dodamScript(){
+  await say('어서 와, 우리 집에 온 걸 환영해! 마침 오븐에서 빵이 부풀고 있었어. 따뜻한 차부터 한 잔 줄게.');
+  const days = getDays(), today = dkey();
+  const pk = Object.keys(days).filter(k => k < today && dayDiff(k, today) <= 3 && days[k].action && !days[k].actionResult).sort().pop();
+  if (pk){
+    const a = days[pk].action;
+    const r = await choose(`지난번에 '${a}' 해보기로 했잖아. 해봤어?`, ['해봤어, 기분이 조금 나아졌어','해봤어, 별 차이는 없었어','해봤어, 오히려 더 무거웠어','못 했어']);
+    saveDayAt(pk, { actionResult:['better','same','worse','skip'][r] });
+    await say(['좋았다니 정말 다행이다! 이건 너의 회복 레시피에 적어둘게.','그것도 소중한 정보야. 너한테 더 잘 맞는 걸 같이 찾아보자.','그랬구나. 그럼 그건 레시피에서 빼고 다른 걸 해보자. 맞지 않는 걸 아는 것도 발견이야.','괜찮아. 못 한 날도 있어. 반죽도 매일 부풀진 않거든.'][r]);
+  }
+  await say('오늘 있었던 일을 빵 반죽하듯 천천히 돌아보자. 대부분은 고르기만 하면 되고, 목록에 없으면 직접 적어도 돼.');
+  const has = await choose('오늘 마음이 가장 무거웠던 순간이 있었어?', ['응, 있었어','딱히 없었어']);
+  if (has === 0){
+    const low = await moment('그 순간');
+    rec({ low });
+    await say(`${low.when}, ${low.where}에서 ${withWho(low.who)} ${low.what}${low.what === '이동 중' ? '이었' : ' 중이었'}구나. 말해줘서 고마워.`);
+    const dq = '그때 무슨 일이 있었는지, 어떤 생각이 들었는지 조금 더 들려줄래?';
+    keepNote('도담', dq, await talkFree(villagers[1], dq));
+    await say('이런 순간들이 쌓이면 관측소에서 패턴이 보이기 시작해.');
+  }
+  const g = await choose('그럼 조금이라도 괜찮았던 순간은 있었어?', ['응, 있었어','오늘은 없었어']);
+  if (g === 0){
+    const high = await moment('괜찮았던 그 순간');
+    rec({ high });
+    await say(`${withWho(high.who)} 있던 그 순간, 잘 기억해둘게. 이런 순간을 조금씩 늘려가는 게 우리 목표야.`);
+  } else await say('그런 날도 있어. 내일은 작은 거라도 같이 찾아보자.');
+  await say('신기한 건, 마음이 먼저 나아지길 기다리기보다 아주 작은 걸 먼저 해보면 마음이 조금 따라오기도 한다는 거야.');
+  const A = analyze(days), best = A.recipe.find(x => x.better/x.tried >= .5);
+  const ai = await choose(best ? `오늘이나 내일, 5분이면 할 수 있는 일 하나만 골라볼래? 지난 기록에선 '${best.a}'${jo(best.a,'이','가')} 잘 맞았어.` : '오늘이나 내일, 5분이면 할 수 있는 일 하나만 골라볼래?', ACTS, { label:'내가 하고 싶은 걸 직접 정할래', ph:'5분이면 할 수 있는 작은 일 (예: 고양이 사진 보기)' });
+  const act = val(ai, ACTS);
+  rec({ action:act });
+  await say(`좋아, "${act}". 다음에 오면 해봤는지, 기분이 어땠는지 물어볼게. 그게 너만의 회복 레시피가 될 거야.`);
+  await say('아, 나가기 전에 이거 가져가. 방금 구운 빵이야.');
+  await giveGift('bread');
+}
+async function sosoScript(){
+  await say('쉿… 어서 와. 여긴 내 집이자 작은 도서관이야. 생각들이 잠깐 쉬어가는 곳이지.');
+  await say('머릿속에서 같은 문장이 자꾸 반복될 때가 있지? 그러면 그 문장이 꼭 사실처럼 느껴져.');
+  const ti = await choose('요즘 자주 들리는 문장이 있다면 골라볼래?', [...THOUGHTS.map(x => `"${x.text}"`), '딱히 없어'], { label:'다른 문장이 들려 (직접 쓰기)', ph:'머릿속에 들리는 문장을 그대로 적어줘' });
+  if (typeof ti === 'object'){
+    const text = ti.other;
+    const r = await readThought(text);
+    rec({ thought:text, habit:r.habit && r.habit !== '위기' ? r.habit : null, reframe:null });
+    if (r.habit === '위기' || RISK.test(text)){
+      J.safety = true;
+      await say(`"${text}"… 이 문장을 혼자 듣고 있었구나. 말해줘서 정말 고마워. 이건 혼자 들고 있기엔 너무 무거운 문장이야.`);
+      if (!replaying()) await openModal($('#safety'));
+    } else {
+      await say(`"${text}"… 그 문장이 들릴 때 많이 무거웠겠다.`);
+      if (r.habit) await say(`이 문장엔 '${r.habit}'${jo(r.habit,'이라는','라는')} 생각의 습관이 숨어 있는 것 같아. ${r.explain}`);
+      else await say('특별한 습관 이름을 붙이긴 어렵지만, 그 문장이 너를 무겁게 한다는 게 제일 중요해.');
+      await say('네 생각이 틀렸다는 게 아니야. 다만 지금은 책 한 권만 계속 읽고 있는 걸 수도 있어.');
+    }
+    const ri = await choose('옆 책장에 다른 책들도 꽂혀 있네. 지금 마음에 조금이라도 와닿는 문장은?', [...r.alts, '아직은 잘 모르겠어'], { label:'내 말로 직접 써볼래', ph:'조금 더 균형 잡힌 문장을 적어줘' });
+    if (typeof ri === 'object' || ri < r.alts.length){ const rf = val(ri, r.alts); rec({ reframe:rf }); await say(`"${rf}"\n좋은 문장이야. 이걸 책갈피에 적어줄게.`); }
+    else await say('괜찮아. 다른 책도 있다는 걸 아는 것만으로 충분해.');
+  } else if (ti === THOUGHTS.length){
+    await say('그래, 그럼 오늘은 책장만 구경하고 가. 나중에 그런 문장이 들리면 여기 와서 꺼내보면 돼.');
+  } else {
+    const th = THOUGHTS[ti]; rec({ thought:th.text, habit:th.habit, reframe:null });
+    await say(`"${th.text}"… 그 문장이 들릴 때 많이 무거웠겠다.`);
+    await say(`이런 문장엔 생각의 습관이 숨어 있을 때가 많아. 이건 '${th.habit}'라고 불러. ${th.explain}`);
+    await say('네 생각이 틀렸다는 게 아니야. 다만 지금은 책 한 권만 계속 읽고 있는 걸 수도 있어.');
+    const ri = await choose('옆 책장에 다른 책들도 꽂혀 있네. 지금 마음에 조금이라도 와닿는 문장은?', [...th.alts, '아직은 잘 모르겠어'], { label:'내 말로 직접 써볼래', ph:'조금 더 균형 잡힌 문장을 적어줘' });
+    if (typeof ri === 'object' || ri < th.alts.length){ const rf = val(ri, th.alts); rec({ reframe:rf }); await say(`"${rf}"\n좋은 문장이야. 이걸 책갈피에 적어줄게.`); }
+    else await say('괜찮아. 다른 책도 있다는 걸 아는 것만으로 충분해.');
+  }
+  const sq = '그 생각이나 요즘 머릿속 이야기에 대해 더 나누고 싶은 게 있으면 들려줘. 없으면 넘어가도 괜찮아.';
+  keepNote('소소', sq, await talkFree(villagers[2], sq));
+  await say('돌아가기 전에, 이 책갈피 가져가. 오늘 너한테 어울리는 문장을 골라뒀어.');
+  await giveGift('bookmark');
+}
+async function gasiScript(){
+  await say('앗, 가시 조심해! 헤헤, 우리 집에 온 걸 환영해. 나는 마을 꽃밭을 돌보는 가시야.');
+  await say('나는 가시 때문에 남들한테 다가가기 어려울 때가 있어. 그래도 이 화분들은 늘 나를 기다려주더라.');
+  const ki = await choose('하나 물어봐도 돼? 너랑 똑같이 힘든 친구가 있다면, 뭐라고 말해줄 것 같아?', KINDS, { label:'내 말로 직접 해줄래', ph:'친구에게 해주고 싶은 말을 적어줘' });
+  rec({ kind: ki === 4 ? '말없이 곁에 있어주기' : val(ki, KINDS) });
+  await say('참 다정하다.');
+  await say('그런데 우리는 다른 사람한텐 이렇게 다정하면서, 나 자신한테는 유독 엄하게 굴 때가 많아.');
+  const ci = await choose('그 다정함을 너 자신한테도 건네줄 수 있을까?', ['응, 해볼게','아직은 좀 어색해']);
+  rec({ kindSelf: ci === 0 });
+  if (state.bloom === 0){ state.bloom = 1; state.bloomT = 0; }
+  if (ci === 0) await say('좋아. 봐, 방금 화분이랑 바깥 꽃밭에 꽃들이 피었어. 너한테 건넨 말이 피운 꽃이야.');
+  else await say('어색한 게 당연해. 처음엔 다 그래. 그래도 꽃씨는 심어둘게. 봐, 벌써 조금씩 피고 있어.');
+  const gq = '요즘 나 자신한테 엄하게 굴게 되는 순간이 있다면, 혹은 더 하고 싶은 말이 있으면 들려줘. 없으면 넘어가도 괜찮아.';
+  keepNote('가시', gq, await talkFree(villagers[3], gq));
+}
+/* ---------- 느림: ways back to here and now ---------- */
+const CALM = [
+  { id:'breath', label:'숨 세 번 같이 쉬기' },
+  { id:'ground', label:'5-4-3-2-1 감각 찾기' },
+  { id:'cloud',  label:'생각을 구름에 실어 보내기' },
+  { id:'body',   label:'몸에 들어간 힘 빼기' },
+];
+function calmFor(){
+  const g = (J.emotions || []).map(e => emoGroup(e) && emoGroup(e).label);
+  if (g[0] === '불안한 마음') return 'ground';
+  if (J.thought || g[0] === '나를 향한 마음' || g[0] === '화나는 마음') return 'cloud';
+  if (g[0] === '지친 마음') return 'body';
+  return 'breath';
+}
+const CALM_WHY = {
+  breath:'숨을 천천히 길게 내쉬면 몸이 "지금은 괜찮아"라는 신호를 받는대.',
+  ground:'불안할 땐 마음이 미래로 달려가거든. 감각을 하나씩 세다 보면 지금 이 방으로 돌아오게 돼.',
+  cloud:'같은 생각이 자꾸 맴돌 땐, 그 생각을 없애려 하기보다 한 발 떨어져서 지나가게 두는 연습이 도움이 돼.',
+  body:'지치고 무거운 날엔 몸도 모르게 굳어 있어. 일부러 힘을 줬다가 툭 풀면 그 차이가 느껴져.',
+};
+function _ground(){
+  clearUI();
+  const steps = [['눈에 보이는 것',5],['몸에 닿는 느낌',4],['들리는 소리',3],['나는 냄새',2],['입안의 맛이나 좋아하는 맛',1]];
+  const box = document.createElement('div'); box.className = 'ground';
+  const dots = document.createElement('div'); dots.className = 'g-dots';
+  const found = mkBtn('찾았어','btn primary');
+  const skip = mkBtn('다음 감각으로','btn ghost'), stop = mkBtn('그만할래','btn ghost');
+  const row = document.createElement('div'); row.className = 'row'; row.append(stop, skip, found);
+  box.append(dots); D.extra.appendChild(box); D.choices.appendChild(row);
+  return new Promise(res => {
+    let si = 0, k = 0, any = false;
+    const show = () => {
+      const [lab, n] = steps[si];
+      D.text.textContent = `${n}. 지금 ${lab} ${n}가지를 찾아봐. 이름을 마음속으로 불러주면 돼.`;
+      dots.replaceChildren(...Array.from({length:n}, (_,i) => { const d = document.createElement('span'); d.className = 'g-dot' + (i < k ? ' on' : ''); return d; }));
+      found.textContent = `찾았어 (${k}/${n})`; found.focus({preventScroll:true});
+    };
+    const next = () => { si++; k = 0; if (si >= steps.length){ res(any); return; } show(); };
+    found.onclick = () => { any = true; k++; if (k >= steps[si][1]) next(); else show(); };
+    skip.onclick = next; stop.onclick = () => res(any);
+    show();
+  });
+}
+function _clouds(){
+  clearUI();
+  D.text.textContent = '떠오르는 생각을 구름에 적어서 창밖으로 띄워 보내자. 생각을 밀어내지 말고, 지나가는 걸 바라보기만 해.';
+  const sky = document.createElement('div'); sky.className = 'sky';
+  const row = document.createElement('div'); row.className = 'other-row';
+  const inp = document.createElement('input'); inp.type = 'text'; inp.id = 'cloudText'; inp.maxLength = 30; inp.placeholder = '예: 내일 또 망치면 어떡하지'; inp.setAttribute('aria-label','구름에 실을 생각');
+  const send = mkBtn('구름에 싣기','btn primary small');
+  row.append(inp, send);
+  const chips = document.createElement('div'); chips.className = 'chips';
+  const seeds = [J.thought, '이름 없는 생각'].filter(Boolean);
+  const done = mkBtn('다 보냈어','btn ghost');
+  const r2 = document.createElement('div'); r2.className = 'row'; r2.append(done);
+  D.extra.appendChild(sky); D.choices.append(row, chips, r2);
+  return new Promise(res => {
+    let n = 0;
+    const fly = t => {
+      const c = document.createElement('span'); c.className = 'cloud'; c.textContent = t; sky.appendChild(c);
+      c.addEventListener('animationend', () => c.remove());
+      n++; inp.value = ''; inp.focus({preventScroll:true});
+      if (n === 1) D.text.textContent = '구름이 천천히 흘러가네. 생각은 그대로 있어도, 나는 그 생각을 바라보는 쪽에 앉아 있어.';
+      if (n >= 3) D.text.textContent = '여러 생각이 지나갔어. 생각은 날씨처럼 왔다가 가. 붙잡지 않아도 괜찮아.';
+    };
+    seeds.forEach(sd => { const c = mkBtn(sd.length > 18 ? sd.slice(0,18)+'…' : sd,'chip'); c.onclick = () => fly(sd); chips.appendChild(c); });
+    send.onclick = () => { const t = inp.value.trim(); if (t) fly(t); else inp.focus(); };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); send.click(); } });
+    done.onclick = () => res(n > 0);
+    inp.focus({preventScroll:true});
+  });
+}
+function _body(){
+  clearUI();
+  const parts = [['어깨를 귀 가까이 끌어올려','어깨를 툭 떨어뜨려'],['두 주먹을 꽉 쥐어','손을 펴고 힘을 풀어'],['얼굴을 한가운데로 찡그려','얼굴을 스르르 풀어']];
+  const box = document.createElement('div'); box.className = 'body-ex';
+  const bar = document.createElement('div'); bar.className = 'b-bar'; const fill = document.createElement('span'); bar.appendChild(fill);
+  const lab = document.createElement('p'); lab.className = 'breath-label';
+  box.append(lab, bar); D.extra.appendChild(box);
+  const stop = mkBtn('그만할래','btn ghost'); const row = document.createElement('div'); row.className = 'row'; row.append(stop); D.choices.append(row);
+  return new Promise(res => {
+    const timers = []; let done = 0;
+    const end = () => { timers.forEach(clearTimeout); res(done > 0); };
+    stop.onclick = end;
+    const phase = (txt, ms, tense, after) => {
+      D.text.textContent = txt; lab.textContent = tense ? '힘 주기 · 5초' : '힘 빼기 · 천천히 느껴보기';
+      fill.style.transition = 'none'; fill.style.width = tense ? '0%' : '100%'; fill.className = tense ? 'tense' : 'loose';
+      requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.transition = `width ${ms}ms linear`; fill.style.width = tense ? '100%' : '0%'; }));
+      timers.push(setTimeout(after, ms));
+    };
+    const step = i => {
+      if (i >= parts.length){ D.text.textContent = '잘했어. 지금 몸 어디가 조금 가벼워졌는지 느껴봐.'; lab.textContent = '끝'; timers.push(setTimeout(end, 1800)); return; }
+      phase(`${parts[i][0]}. 그대로 5초…`, 5000, true, () => phase(`이제 ${parts[i][1]}. 힘이 빠져나가는 느낌을 느껴봐.`, 8000, false, () => { done++; step(i+1); }));
+    };
+    D.text.textContent = '세 군데에 차례로 힘을 줬다가 풀어볼 거야.';
+    timers.push(setTimeout(() => step(0), 1500));
+  });
+}
+const ground = () => guarded(_ground, true);
+const clouds = () => guarded(_clouds, true);
+const bodyEx = () => guarded(_body, true);
+async function neurimScript(){
+  await say('…어, 왔구나. 천천히 와도 됐는데.');
+  await say('나는 느림이야. 이 창가에 앉아서 호수를 오래 보고 있었어. 여기 앉아.');
+  await say('마음이 복잡할 때 나는 지금 여기로 돌아오는 연습을 해. 생각을 없애려는 게 아니라, 잠깐 숨 돌릴 자리를 만드는 거야.');
+  const recId = calmFor(), calm = [];
+  let left = [...CALM].sort((a,b) => (b.id === recId) - (a.id === recId));
+  for (let round = 0; round < 3 && left.length; round++){
+    const opts = left.map(c => c.id === recId && round === 0 ? `${c.label} (오늘 추천)` : c.label);
+    const q = round === 0 ? `오늘은 어떤 방법으로 해볼까? ${CALM_WHY[recId]}` : '하나 더 해볼래?';
+    const pi = await choose(q, [...opts, round === 0 ? '오늘은 그냥 같이 앉아 있을게' : '이제 충분해']);
+    if (pi === left.length){
+      if (round === 0){ await say('그것도 좋아. 같이 창밖 호수 보고 있자.'); await say('…물결은 계속 바뀌는데, 호수는 그대로 있어. 마음도 조금 그런 것 같아.'); }
+      break;
+    }
+    const m = left[pi];
+    if (round > 0 || m.id !== recId) await say(CALM_WHY[m.id]);
+    const did = m.id === 'breath' ? await breathe(3) : m.id === 'ground' ? await ground() : m.id === 'cloud' ? await clouds() : await bodyEx();
+    if (did){
+      const e = await choose('해보니까 어때?', ['조금 가벼워졌어','비슷해','잘 모르겠어']);
+      calm.push({ m:m.label, r:['better','same','unsure'][e] });
+      await say(['다행이다. 이 방법은 네 회복 레시피에 적어둘게. 힘들 때 꺼내 써.','괜찮아. 매번 효과가 있진 않아. 다른 방법도 있으니까 하나씩 찾아가 보자.','모르는 것도 괜찮아. 몸이 나중에 알아차리기도 하거든.'][e]);
+    } else {
+      calm.push({ m:m.label, r:'stopped' });
+      await say('괜찮아. 멈추고 싶을 때 멈추는 것도 연습이야.');
+    }
+    rec({ calm:[...calm], breathed: calm.some(c => c.m === CALM[0].label && c.r !== 'stopped') });
+    left = left.filter(c => c !== m);
+  }
+  if (!calm.length) rec({ breathed:false });
+  const nq = '지금 마음은 어때? 더 머물고 싶은 이야기가 있으면 천천히 들려줘. 없으면 그냥 앉아 있어도 돼.';
+  keepNote('느림', nq, await talkFree(villagers[4], nq));
+  await say('큰길 맨 위에 우체통이 있어. 오늘 너의 이야기가 편지로 도착해 있을 거야. 편지를 읽고 나서, 거기서 오늘의 일기도 한 편 써 봐.');
+}
+
+/* ---------- talk flow ---------- */
+const controls = $('#controls'), talkBtn = $('#talkBtn'), hint = $('#hint');
+function josa(w,withB,noB){ const c = w.charCodeAt(w.length-1); if (c < 0xAC00 || c > 0xD7A3) return w+noB; return w + ((c-0xAC00)%28 ? withB : noB); }
+function updateTalkBtn(){
+  const n = state.near;
+  if (!n){ talkBtn.disabled = true; talkBtn.textContent = '주민에게 다가가 보세요'; return; }
+  talkBtn.disabled = false;
+  talkBtn.textContent = n.id === 'post' ? '우체통 열어보기' : n.id === 'obs' ? '관측소 들어가기' : `${n.name}네 집에 들어가기`;
+}
+async function talk(v){
+  if (state.talking) return;
+  if (v.id === 'post'){ openLetter(); return; }
+  if (v.id === 'obs'){ openObs(); return; }
+  state.talking = true; input.left = input.right = false; state.target = null;
+  setDir(v.x - player.x, v.y - player.y);
+  controls.hidden = true;
+  await fade(1); state.inside = v; await fade(0);
+  D.box.hidden = false; speaker(v);
+  if (mobileQ.matches) D.box.scrollIntoView({ block:'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+  const wasTalked = v.talked;
+  const snap = { J:JSON.stringify(J), days:JSON.stringify(getDays()), weather:state.weather, bloom:state.bloom, bloomT:state.bloomT };
+  const run = async () => {
+    if (wasTalked){
+      const r = await choose('또 왔구나! 다시 이야기해볼까?', ['응, 처음부터 다시 할래','이야기만 더 나누고 싶어','인사만 하러 왔어']);
+      if (r === 1){ const q = CHAT_Q[v.id]; keepNote(v.name, q, await talkFree(v, q)); await say(v.bye); return; }
+      if (r === 2){ await say(v.bye); return; }
+    }
+    await v.script();
+  };
+  let replay = [], backed = false, stopped = false;
+  for (;;){
+    J = JSON.parse(snap.J); restoreDays(snap.days);
+    Object.assign(state, { weather:snap.weather, bloom:snap.bloom, bloomT:snap.bloomT });
+    ctl.answers = []; ctl.replay = replay.slice(); ctl.reject = null; ctl.skipTo = backed;
+    try { await run(); break; }
+    catch (e){
+      if (e === STOP){ stopped = true; break; }
+      if (e !== BACK) throw e; replay = ctl.answers.slice(0, -1); backed = true;
+    }
+  }
+  ctl.answers = []; ctl.replay = []; ctl.reject = null; ctl.skipTo = false; ctl.stop = false;
+  if (!v.talked && !stopped){ v.talked = true; state.lit++; }
+  clearUI(); D.text.textContent = '';
+  D.box.hidden = true;
+  await fade(1); state.inside = null; player.dir = 'down'; await fade(0);
+  controls.hidden = false; state.talking = false;
+  updateHUD(); updateTalkBtn(); talkBtn.focus({preventScroll:true});
+  maybeCoach();
+}
+function updateHUD(){
+  updateMenuBadge();
+  document.querySelectorAll('.light').forEach((el,i) => el.classList.toggle('on', i < state.lit));
+  $('#lights').setAttribute('aria-label', `켜진 마을 불빛 ${state.lit}개 / 5개`);
+  const nextV = villagers.find(v => !v.talked);
+  hint.textContent = !nextV ? '모든 불빛이 켜졌어요. 큰길 맨 위 우체통에서 편지를 읽고 오늘의 일기를 써 보세요.' : nextV.branch ? `큰길을 따라 올라가다 ${nextV.branch.side < 0 ? '왼쪽' : '오른쪽'} 갈래길로 가면 ${HOME[nextV.id].title}이 있어요. ${josa(nextV.name,'이','가')} 집에서 기다리고 있어요.` : `마을 입구 ${HOME[nextV.id].title}에서 ${josa(nextV.name,'이','가')} 기다리고 있어요.`;
+}
+
+/* ---------- modals ---------- */
+let modalZ = 20;
+function openModal(m){ m.style.zIndex = ++modalZ; m.hidden = false; (m.querySelector('[data-close]')||m).focus({preventScroll:true}); return new Promise(res => { m._res = res; }); }
+function closeModal(m){ m.hidden = true; if (m._res){ const r = m._res; m._res = null; r(); } }
+document.querySelectorAll('.modal').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) closeModal(m); });
+});
+const openModalEl = () => [...document.querySelectorAll('.modal')].filter(m => !m.hidden).sort((a,b) => (+b.style.zIndex||0) - (+a.style.zIndex||0))[0];
+
+function rowsHTML(){
+  const rows = [];
+  if (J.weather) rows.push(['오늘의 마음 날씨', esc(J.weather) + (typeof J.score === 'number' ? ` · ${J.score}점` : '') + (J.emotions.length ? ` · ${esc(J.emotions.join(', '))}` : '')]);
+  if (J.sleep) rows.push(['어젯밤 잠', esc(J.sleep)]);
+  const mm = m => esc(`${m.when} · ${m.where} · ${m.who} · ${m.what}`);
+  if (J.low) rows.push(['무거웠던 순간', mm(J.low)]);
+  if (J.high) rows.push(['괜찮았던 순간', mm(J.high)]);
+  if (J.action) rows.push(['해보기로 한 일', esc(J.action)]);
+  if (J.thought) rows.push(['책갈피 문장', `"${esc(J.thought)}" <span class="muted">(${esc(J.habit)})</span>` + (J.reframe ? `<br>→ "${esc(J.reframe)}"` : '')]);
+  if (J.kind) rows.push(['나에게 건넨 말', `"${esc(J.kind)}"` + (J.kindSelf === false ? ' <span class="muted">(아직은 어색해요)</span>' : '')]);
+  for (const n of (J.notes || [])) rows.push([`${esc(n.by)}에게 한 이야기`, n.said.map(t => `"${esc(t)}"`).join('<br>')]);
+  if (J.calm && J.calm.length) rows.push(['느림과 해본 것', J.calm.map(c => `${esc(c.m)} <span class="muted">(${({better:'조금 가벼워짐',same:'비슷함',unsure:'잘 모르겠음',stopped:'중간에 멈춤'})[c.r]})</span>`).join('<br>')]);
+  else if (J.breathed !== null) rows.push(['숨 고르기', J.breathed ? '느림과 함께 숨을 골랐어요' : '호숫가 집 창가에 함께 앉아 있었어요']);
+  return rows;
+}
+function listHTML(rows){ return `<ul class="lines">${rows.map(([k,v]) => `<li><span class="k">${k}</span><span>${v}</span></li>`).join('')}</ul>`; }
+function openJournal(){
+  const rows = rowsHTML(), days = getDays();
+  const keys = Object.keys(days).filter(k => typeof days[k].score === 'number').sort().reverse().slice(0,10);
+  const past = keys.length
+    ? `<ul class="past">${keys.map(k => { const e = days[k], d = kdate(k); return `<li><span class="dt">${d.getMonth()+1}월 ${d.getDate()}일 (${DAY[d.getDay()]})</span><span>${WEATHERS[e.w] ? WEATHERS[e.w].label : '—'} · ${e.score}점${e.emo && e.emo.length ? ' · '+esc(e.emo.join(', ')) : ''}</span></li>`; }).join('')}</ul>`
+    : '<p class="muted">아직 쌓인 기록이 없어요. 몽이에게 마음 날씨를 알려주면 여기에 남아요.</p>';
+  const gifts = [...loadGifts()];
+  memGifts.forEach(g => { if (!gifts.some(x => x.d === g.d && x.qid === g.qid && x.type === g.type)) gifts.push(g); });
+  const gl = gifts.slice().reverse().slice(0,8);
+  const giftList = gl.length
+    ? `<div class="gift-list">${gl.map(g => `<div class="gift-mini">${GIFT_ICON[g.type]}<div><p class="gq">${esc(g.quote)}</p><p class="muted">${esc(g.src)} · ${kdate(g.d).getMonth()+1}/${kdate(g.d).getDate()}</p></div></div>`).join('')}</div>`
+    : '<p class="muted">주민의 집에 들렀다 나오면 편지, 빵, 책갈피를 받을 수 있어요.</p>';
+  const dks = Object.keys(days).filter(k => days[k].diary).sort().reverse().slice(0,7);
+  const diaryList = dks.length
+    ? `<ul class="diary-list">${dks.map(k => { const d = kdate(k), e = days[k]; return `<li><span class="muted">${d.getMonth()+1}월 ${d.getDate()}일 (${DAY[d.getDay()]})</span><p class="diary-txt">${esc(e.diary)}</p>${e.diaryReply ? `<p class="muted">몽이의 답장: ${esc(e.diaryReply)}</p>` : ''}</li>`; }).join('')}</ul>`
+    : '<p class="muted">위쪽 "일기 쓰기" 버튼이나 마을 맨 위 우체통에서 오늘의 일기를 쓸 수 있어요.</p>';
+  $('#journalBody').innerHTML =
+    `<div class="stack">
+      <section class="stack-s"><h3>오늘의 기록</h3>${rows.length ? listHTML(rows) : '<p class="muted">아직 비어 있어요. 마을 주민들과 이야기하면 하나씩 채워져요.</p>'}</section>
+      <section class="stack-s"><h3>일기</h3>${diaryList}</section>
+      <section class="stack-s"><h3>받은 선물</h3>${giftList}</section>
+      <section class="stack-s"><h3>지난 마음 날씨</h3>${past}<p class="muted">${user ? '기록은 계정에도 함께 저장돼요.' : '기록은 지금 쓰는 브라우저에만 저장돼요. 로그인하면 계정에도 저장돼요.'}</p></section>
+    </div>`;
+  openModal($('#journal'));
+}
+function openLetter(){
+  const rows = rowsHTML();
+  $('#letterBody').innerHTML = rows.length
+    ? `<div class="letter">
+        <p class="greet">오늘 마을을 걸어준 너에게</p>
+        ${listHTML(rows)}
+        <p>마음 날씨는 날마다 바뀌어. 내일도 와서 기록을 하나 더 쌓아줘. 일주일이 지나면 관측소에서 너만의 패턴이 보이기 시작할 거야.</p>
+        ${J.safety ? '<div class="support">힘든 마음이 계속되면 꼭 도움을 요청해줘. 자살예방 상담전화 109, 정신건강 위기상담 1577-0199는 24시간 연결돼.</div>' : ''}
+        <p class="sign">우체부 몽이가</p>
+      </div>`
+    : '<p>아직 편지가 비어 있어요. 마을 주민들을 만나고 다시 와 주세요. 일기는 아래 "다음" 버튼을 눌러 지금 써도 괜찮아요.</p>';
+  openModal($('#letter'));
+}
+function openDiary(){
+  $('#diaryBody').innerHTML = diaryHTML();
+  openModal($('#diaryModal')).then(saveDiary);
+}
+
+/* ---------- today's diary: the last step, written at the postbox ---------- */
+let diaryTimer = null, diaryCtl = null;
+// The first question is the same every day; three more are drawn from the pool by date, so each day asks something different.
+const DIARY_WORD = { id:'word', q:'오늘 하루를 한마디로 하면?', ph:'고르거나 직접 적기', chips:['버틴 하루','피곤한 하루','무난한 하루','복잡한 하루','따뜻한 하루'] };
+// Each day: one question to look at the mind, one to notice what went well, one to be kind to myself / look ahead.
+// Every question comes from a technique studied in psychology; `why` is shown under it.
+const DIARY_POOL = [
+  [ // 1. 마음 돌아보기
+    { id:'label', q:'오늘 가장 크게 느낀 감정에 이름을 붙인다면? 그 감정은 언제 찾아왔어?', ph:'예: 서운함, 저녁에 답장이 없었을 때', why:'<b>감정 이름 붙이기</b> · 감정을 말로 표현하면 뇌의 감정 반응이 줄어든다는 연구가 있어요 (Lieberman 외, 2007).' },
+    { id:'write', q:'오늘 마음에 가장 오래 남은 일은? 그때 어떤 생각과 감정이 들었어?', ph:'예: 회의 때 지적받음, 나만 못한 것 같아 처졌다', why:'<b>표현적 글쓰기</b> · 있었던 일과 그때의 생각·감정을 함께 적는 글쓰기는 마음과 몸 건강에 도움이 됐다는 연구가 많아요 (Pennebaker).' },
+    { id:'reframe', q:'오늘 나를 힘들게 한 생각 하나는? 친구가 같은 생각을 한다면 뭐라고 해줄까?', ph:'예: 다들 날 싫어해 → 확인한 건 아니야', why:'<b>생각 다시 보기</b> · 인지행동치료(Beck)의 핵심 기법이에요. 생각을 사실과 구분해 보면 감정의 무게가 달라질 수 있어요.' },
+    { id:'body', q:'지금 내 몸에서 느껴지는 감각은? 그 감각은 나에게 뭐라고 말하는 것 같아?', ph:'예: 어깨가 무겁다, 쉬고 싶다는 뜻 같다', why:'<b>마음챙김 몸 살피기</b> · 마음챙김 기반 프로그램(Kabat-Zinn)에서 몸의 감각을 알아차리는 연습이에요. 스트레스와 우울감을 줄이는 데 도움이 됐어요.' },
+  ],
+  [ // 2. 좋았던 것 바라보기
+    { id:'well', q:'오늘 잘 된 일 하나와, 그 일이 왜 일어났는지 적어볼래?', ph:'예: 과제를 냈다, 아침에 조금 일찍 시작해서', why:'<b>세 가지 좋은 일</b> · 매일 잘 된 일과 그 이유를 적은 사람들은 6개월 뒤에도 행복감이 높고 우울 증상이 줄어 있었어요 (Seligman 외, 2005).' },
+    { id:'thanks', q:'오늘 고마웠던 사람이나 일 하나는? 왜 고마웠어?', ph:'예: 편의점 직원이 웃어 주어서', why:'<b>감사 일기</b> · 고마운 일을 꼬박꼬박 적은 사람들이 삶을 더 긍정적으로 바라보게 됐어요 (Emmons & McCullough, 2003).' },
+    { id:'savor', q:'오늘 좋았던 순간 하나를 장면처럼 떠올려 볼래? 무엇이 보이고 들렸어?', ph:'예: 퇴근길 노을, 하늘이 분홍색이었다', why:'<b>음미하기</b> · 좋은 순간을 다시 떠올려 느긴 만큼 긍정적인 감정이 오래 남아요 (Bryant & Veroff, 2007).' },
+    { id:'did', q:'오늘 해낸 일이나 조금이라도 즐거웠던 일은? 아주 작아도 괜찮아요', ph:'예: 밥을 챙겨 먹었다, 좋아하는 노래를 들었다', why:'<b>행동 활성화</b> · 우울증 치료에서 하루의 성취감과 즐거움을 기록하는 방법이에요 (Lewinsohn). 작은 행동이 기분을 끌어올려요.' },
+    { id:'strength', q:'오늘 내가 보여준 나의 좋은 점은? (예: 끈기, 다정함, 성실함)', ph:'예: 다정함, 동생 숙제를 봐줬다', why:'<b>강점 발견하기</b> · 자신의 강점을 알아차리고 쓰는 연습이 행복감을 높이고 우울감을 줄였어요 (Seligman 외, 2005).' },
+  ],
+  [ // 3. 나에게 다정하게, 내일을 향해
+    { id:'kind', q:'오늘 같은 하루를 보낸 친구에게라면 뭐라고 말해줄까? 그 말을 나에게도 해줘', ph:'예: 그 상황에서 충분히 잘했어', why:'<b>자기자비</b> · 나를 친구처럼 다정하게 대하는 연습이에요. 자기자비가 높을수록 우울과 불안이 낮았어요 (Neff, 2003).' },
+    { id:'need', q:'오늘 힘들었던 순간, 나에게 정말 필요했던 건 뭐였을까?', ph:'예: 잠깐 쉬는 시간, 누군가의 "수고했어"', why:'<b>자기자비 휴식</b> · 힘들 때 "지금 나에게 필요한 게 뭘까?" 하고 묻는 것은 자기자비 연습(Neff)의 한 부분이에요.' },
+    { id:'common', q:'오늘 힘들었던 일 중, 누구라도 그럴 수 있었을 일은?', ph:'예: 발표 때 떨린 것, 다들 긴장하잖아', why:'<b>보편적 인간성</b> · 나만 그런 게 아니라는 걸 알아차리면 외로움과 자책이 줄어들어요. 자기자비의 세 요소 중 하나예요 (Neff, 2003).' },
+    { id:'plan', q:'내일 해볼 아주 작은 일 하나를 "언제, 어디서"까지 정해볼래?', ph:'예: 점심 먹고 회사 앞을 5분 걷기', why:'<b>실행 의도</b> · "언제, 어디서 할지"까지 정해두면 실제로 해낼 가능성이 크게 높아져요 (Gollwitzer, 1999).' },
+    { id:'look', q:'내일 기대되는 것 하나는? 아주 사소해도 좋아요', ph:'예: 아침에 마실 따뜻한 커피', why:'<b>미리 음미하기</b> · 좋은 일을 기대하는 것만으로도 긍정적인 감정이 생겨요 (Bryant & Veroff, 2007).' },
+  ],
+];
+// Questions are mixed freely across the pool. What the person told the villagers today raises the questions that fit;
+// a date-seeded jitter makes each day's mix different. At most 2 from one group, so there is always a kind or hopeful one.
+const ALL_Q = DIARY_POOL.flatMap((g,gi) => g.map(q => ({ ...q, g:gi })));
+function diaryRules(){
+  const R = [], add = (cond, ids, w, why) => { if (cond) R.push({ ids, w, why }); };
+  const emo = J.emotions || [], groups = emo.map(e => emoGroup(e) && emoGroup(e).label), top = groups[0], e0 = emo[0];
+  const byEmo = e0 ? `몽이에게 고른 감정 '${e0}'에 맞춘 질문이에요` : '';
+  add(top === '불안한 마음', ['reframe','body','common','plan'], 3, byEmo);
+  add(top === '나를 향한 마음', ['kind','common','strength','reframe'], 3, byEmo);
+  add(top === '지친 마음', ['need','did','body','look'], 3, byEmo);
+  add(top === '가라앉는 마음', ['label','need','savor','thanks','look'], 3, byEmo);
+  add(top === '화나는 마음', ['label','write','need'], 3, byEmo);
+  add(top === '괜찮은 마음', ['savor','well','strength','thanks'], 3, byEmo);
+  add(groups.slice(1).includes('나를 향한 마음'), ['kind','common'], 1.5, '오늘 고른 감정에 나를 탓하는 마음도 섞여 있어서 골랐어요');
+  add(J.weather && !emo.length, ['label'], 2, '오늘은 감정 고르기를 건너뛰었으니, 여기서 천천히 이름 붙여 봐요');
+  add(J.low, ['write','need','common'], 2, '도담에게 무거웠던 순간을 들려줘서 골랐어요');
+  add(J.high, ['savor','well'], 2, '도담에게 괜찮았던 순간을 들려줘서 골랐어요');
+  add(J.thought, ['reframe','kind'], 2.5, '소소에게 자꾸 들리는 생각을 꺼내줘서 골랐어요');
+  add(J.kindSelf === false, ['kind'], 3, '가시에게 나한테 다정해지는 게 아직 어색하다고 해서 골랐어요');
+  add(J.action, ['plan'], 2, J.action ? `도담과 정한 '${J.action}'${jo(J.action,'을','를')} 언제 할지 정해두면 좋아서 골랐어요` : '');
+  add(J.calm && J.calm.some(c => c.r === 'better'), ['body'], 1, '느림과 몸과 마음을 가라앉혀 본 날이라 골랐어요');
+  add((state.weather && state.weather.heavy) || (typeof J.score === 'number' && J.score <= 3), ['need','kind','did','look'], 2, '마음 날씨가 무거운 날이라 부드러운 질문으로 골랐어요');
+  add(typeof J.score === 'number' && J.score >= 7, ['savor','well','strength'], 2, '마음 날씨가 맑은 날이라 좋은 순간을 붙잡는 질문으로 골랐어요');
+  add(J.sleep === SLEEP[0], ['body','need'], 1.5, '어젯밤 잠이 부족했다고 해서 골랐어요');
+  add(J.safety, ['need','kind'], 3, '오늘 마음이 많이 무거웠던 것 같아서, 나를 돌보는 질문으로 골랐어요');
+  return R;
+}
+let curQs = [];
+function pickDiaryQs(){
+  const e = getDays()[dkey()] || {};
+  if (Array.isArray(e.diaryQs) && e.diaryQs.length){
+    const qs = e.diaryQs.map(id => ALL_Q.find(q => q.id === id)).filter(Boolean);
+    if (qs.length) return qs.map(q => ({ ...q, because:(e.diaryWhy || {})[q.id] || null }));
+  }
+  const r = mulberry32(+dkey().replace(/-/g,'') * 7 + 3), rules = diaryRules();
+  const scored = ALL_Q.map(q => {
+    let s = r()*1.5, best = null;
+    for (const ru of rules) if (ru.ids.includes(q.id)){ s += ru.w; if (!best || ru.w > best.w) best = ru; }
+    return { ...q, s, because: best && best.why ? best.why : null };
+  }).sort((a,b) => b.s - a.s);
+  const out = [], perG = [0,0,0];
+  for (const q of scored){ if (out.length >= 3) break; if (perG[q.g] >= 2) continue; out.push(q); perG[q.g]++; }
+  return out.sort((a,b) => a.g - b.g);
+}
+function diaryQs(){ return [DIARY_WORD, ...curQs]; }
+const replyHTML = t => `<div class="diary-reply"><p class="k">몽이의 답장</p><p class="rt">${esc(t)}</p></div>`;
+function diaryHTML(){
+  const e = getDays()[dkey()] || {}, qa = Object.assign({}, e.diaryQA || (e.diary ? { more:e.diary } : {}));
+  curQs = pickDiaryQs();
+  return `<section class="diary stack-s" aria-labelledby="diaryTitle">
+    <h3 id="diaryTitle">오늘의 일기</h3>
+    <p class="muted">오늘 마을 주민들에게 들려준 이야기를 보고, 지금 필요해 보이는 질문을 골랐어요. 모두 심리학에서 효과가 연구된 기법이고, 날마다 다르게 조합돼요. 떠오르지 않는 질문은 비워 둬도 괜찮아요.</p>
+    ${diaryQs().map((q,i) => `<div class="diary-q"><label for="dq-${q.id}"><span class="qn">${i+1}</span><span>${esc(q.q)}</span></label>${q.because ? `<p class="diary-for">${esc(q.because)}</p>` : ''}${q.why ? `<p class="diary-why">${q.why}</p>` : ''}${q.chips ? `<div class="chips">${q.chips.map(c => `<button type="button" class="chip" data-word="${esc(c)}" aria-pressed="${qa[q.id] === c}">${esc(c)}</button>`).join('')}</div>` : ''}<input type="text" id="dq-${q.id}" data-q="${q.id}" maxlength="80" placeholder="${esc(q.ph)}" value="${esc(qa[q.id] || '')}"></div>`).join('')}
+    <div class="diary-q"><label for="dq-more"><span>더 적고 싶은 말이 있다면 <span class="muted">(선택)</span></span></label><textarea id="dq-more" data-q="more" rows="3" maxlength="1500" placeholder="자유롭게 적어도 돼요">${esc(qa.more || '')}</textarea></div>
+    <div class="row diary-row"><span class="emo-count" id="diaryState">${e.diary ? '저장돼 있어요 · 이어서 써도 돼요' : '적는 대로 이 브라우저에 저장돼요'}</span><button type="button" class="btn primary" id="diarySend"${e.diary ? '' : ' disabled'}>몽이에게 일기 보여주기</button></div>
+    <div id="diaryReply">${e.diaryReply ? replyHTML(e.diaryReply) : ''}</div>
+  </section>`;
+}
+function readDiary(){
+  const qa = {}, qs = diaryQs();
+  document.querySelectorAll('#diaryBody [data-q]').forEach(el => { const v = el.value.trim(); if (v) qa[el.dataset.q] = v; });
+  const parts = qs.filter(q => qa[q.id]).map(q => `${q.q}\n→ ${qa[q.id]}`);
+  if (qa.more) parts.push(qa.more);
+  return { qa, text: parts.join('\n\n') };
+}
+function saveDiary(){
+  if (!$('#dq-word')) return;
+  clearTimeout(diaryTimer);
+  const { qa, text } = readDiary();
+  const fixQs = text ? { diaryQs: curQs.map(q => q.id), diaryWhy: Object.fromEntries(curQs.filter(q => q.because).map(q => [q.id, q.because])) } : { diaryQs:null, diaryWhy:null };
+  saveDayAt(dkey(), { diary: text || null, diaryQA: text ? qa : null, ...fixQs }); J.diary = text; updateMenuBadge();
+  const s = $('#diaryState'); if (s) s.textContent = text ? '저장됐어요 · 이 브라우저에만 남아요' : '적는 대로 이 브라우저에 저장돼요';
+}
+function syncWordChips(){
+  const v = (($('#dq-word') || {}).value || '').trim();
+  document.querySelectorAll('#diaryBody [data-word]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.word === v)));
+}
+async function sendDiary(){
+  saveDiary();
+  const text = (J.diary || '').trim(), box = $('#diaryReply'), btn = $('#diarySend');
+  if (!text || !box) return;
+  btn.disabled = true;
+  if (RISK.test(text)){ J.safety = true; openModal($('#safety')); }
+  box.innerHTML = replyHTML('몽이가 일기를 읽고 있어…');
+  const rt = box.querySelector('.rt');
+  let reply = '일기 잘 읽었어. 오늘 하루를 이렇게 글로 남겨준 것만으로도 마음을 잘 돌본 거야. 우체국에 소중히 보관해둘게.';
+  const sample = await getSample();
+  if (sample){
+    if (diaryCtl) diaryCtl.abort();
+    const c = diaryCtl = new AbortController();
+    try {
+      const out = await sample([{ role:'user', content:`너는 우울감을 격는 사람을 위한 마음 돌봄 게임 "내 마음 마을"의 우체부 토끼 몽이야. 밝고 다정하며, 편지를 전하듯 마음을 소중히 받아 적어.
+오늘 마을 산책을 마친 사람이 마지막으로 일기를 써서 보여줬어. 짧은 답장을 써.
+
+답장 원칙
+- 다정한 반말 2~3문장, 150자 이내. 이모지와 목록은 쓰지 마.
+- 일기에 적힌 구체적인 내용 하나를 짚어서 그 마음을 알아주고, 오늘 하루를 끝까지 지나온 것을 인정해 줘.
+- 충고, 해결책, 진단, "힘내" 같은 상투적인 말은 쓰지 마. 일기에 없는 사실을 지어내지 마. 질문으로 끝내지 마.
+- 자해, 자살, 사라지고 싶은 마음이 보이면 진심으로 걱정을 전하고, 혼자 견디지 말고 자살예방 상담전화 109(24시간)에 연락하거나 가까운 사람에게 지금 알리길 권해.
+
+오늘 기록(참고용):
+${todayContext()}
+
+일기:
+${text}` }], { modelTier:'quick', cache:false, signal:c.signal, onText:({ text }) => { if (!c.signal.aborted && rt.isConnected) rt.textContent = text; } });
+      if (out && out.text && out.text.trim()) reply = out.text.trim();
+    } catch (e){
+      if (e && e.code === 'cancelled') return;
+      if (e && ['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)) sampleOff = true;
+    }
+  }
+  saveDayAt(dkey(), { diaryReply: reply });
+  if (rt.isConnected) rt.textContent = reply;
+  if (btn.isConnected) btn.disabled = false;
+}
+$('#diaryBody').addEventListener('click', e => {
+  const b = e.target.closest('button'), w = $('#dq-word'); if (!b || !w) return;
+  if (b.dataset.word){
+    w.value = b.dataset.word; syncWordChips();
+    $('#diarySend').disabled = false; saveDiary();
+    const nx = $('#diaryBody .diary-q:nth-of-type(2) input'); if (nx && !nx.value) nx.focus({preventScroll:true});
+  }
+  if (b.id === 'diarySend') sendDiary();
+});
+$('#diaryBody').addEventListener('input', e => {
+  if (!e.target.dataset || !e.target.dataset.q) return;
+  if (e.target.id === 'dq-word') syncWordChips();
+  $('#diaryState').textContent = '적는 중…';
+  $('#diarySend').disabled = !readDiary().text;
+  clearTimeout(diaryTimer); diaryTimer = setTimeout(saveDiary, 600);
+});
+
+/* ---------- observatory ---------- */
+const W_ICON = [
+  '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#f2c14e" stroke="#34304a" stroke-width="1.6"/><g stroke="#34304a" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></g></svg>',
+  '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="15" cy="8" r="4" fill="#f2c14e" stroke="#34304a" stroke-width="1.6"/><path d="M5 19h12a4 4 0 0 0 0-8 5 5 0 0 0-9.5 1.5A3.3 3.3 0 0 0 5 19z" fill="#fffdf8" stroke="#34304a" stroke-width="1.6"/></svg>',
+  '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 14h12a4 4 0 0 0 0-8 5 5 0 0 0-9.5 1.5A3.3 3.3 0 0 0 5 14z" fill="#d8dde8" stroke="#34304a" stroke-width="1.6"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3" stroke="#6f7fc0" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 13h12a4 4 0 0 0 0-8 5 5 0 0 0-9.5 1.5A3.3 3.3 0 0 0 5 13z" fill="#b8bccb" stroke="#34304a" stroke-width="1.6"/><path d="M12 14l-3 5h4l-2 4" fill="none" stroke="#e09a2c" stroke-width="2" stroke-linejoin="round"/></svg>',
+  '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g stroke="#8a8fa3" stroke-width="2.2" stroke-linecap="round"><path d="M4 8h14M6 12h14M4 16h12"/></g></svg>',
+];
+const obsUI = { mode:'mine', dim:'who' };
+function openObs(){ renderObs(); openModal($('#obs')); }
+function renderObs(){
+  const mine = getDays(), mineN = Object.values(mine).filter(e => typeof e.score === 'number').length;
+  const sample = obsUI.mode === 'sample';
+  const A = analyze(sample ? sampleDays() : mine);
+  const tabs = `<div class="mode" role="group" aria-label="볼 기록 고르기">
+    <button type="button" class="chip" data-mode="mine" aria-pressed="${!sample}">내 기록 (${mineN}일)</button>
+    <button type="button" class="chip" data-mode="sample" aria-pressed="${sample}">예시 기록 보기 (시연용)</button>
+  </div>`;
+  let body;
+  if (A.n < 3){
+    body = `<div class="panel empty"><p><b>아직 관측할 기록이 ${A.n}일뿐이에요.</b></p><p>매일 몽이에게 마음 날씨를 알려주고 도담과 오늘 있었던 일을 돌아보면, 3일째부터 흐름이, 7일째부터 발견 카드가 생겨요.</p><p class="muted">관측소가 어떻게 보이는지 궁금하면 "예시 기록 보기"를 눌러 보세요.</p></div>`;
+  } else {
+    const fc = forecast(A), cards = discoveries(A);
+    body = `
+      ${sample ? '<p class="sample-note">예시 사용자의 3주 기록이에요. 시연을 위해 만든 데이터라 실제 기록이 아니에요.</p>' : ''}
+      <section class="panel">
+        <h3>마음 일기예보</h3>
+        ${fc.length ? fc.map(f => `<div class="fc"><p class="fc-t">${esc(f.title)}</p><p>${esc(f.text)}</p><p class="umb"><b>마음 우산</b> ${esc(f.umbrella)}</p></div>`).join('') : `<p>지금은 특별한 흐림 신호가 없어요. 평균 마음 점수는 <b>${f1(A.avg)}점</b>이에요.</p>`}
+      </section>
+      <section class="panel">
+        <h3>발견 카드</h3>
+        ${cards.length ? `<div class="cards">${cards.map(c => `<div class="find"><span class="by">${c.by}</span><p>${esc(c.text)}</p><p class="q">${esc(c.q)}</p></div>`).join('')}</div>` : `<p class="muted">기록이 7일 이상 쌓이면 발견 카드가 생겨요. 지금은 ${A.n}일이에요.</p>`}
+      </section>
+      <section class="panel"><h3>마음 날씨 달력</h3>${calendarHTML(A)}</section>
+      <section class="panel"><h3>마음 점수 흐름</h3>${lineHTML(A)}</section>
+      <section class="panel">
+        <h3>어떤 순간에 마음이 흐려졌을까</h3>
+        <div class="mode" role="group" aria-label="기준 고르기">${Object.keys(DIM_LABEL).map(d => `<button type="button" class="chip" data-dim="${d}" aria-pressed="${obsUI.dim === d}">${DIM_LABEL[d]}</button>`).join('')}</div>
+        ${divergingHTML(A, obsUI.dim)}
+      </section>
+      <div class="two">
+        <section class="panel"><h3>요일별 평균 점수</h3>${weekdayHTML(A)}</section>
+        <section class="panel"><h3>잠과 다음 날 기분</h3>${sleepHTML(A)}</section>
+      </div>
+      <section class="panel"><h3>나만의 회복 레시피</h3>${recipeHTML(A)}</section>
+      ${A.emos.length ? `<section class="panel"><h3>자주 고른 감정</h3><div class="chips">${A.emos.map(([m,n]) => `<span class="tag" title="이 감정을 고른 날 평균 ${f1(A.emoLowAvg[m])}점">${esc(m)} <b>${n}번</b></span>`).join('')}</div><p class="muted">감정에 마우스를 올리면 그 감정을 고른 날의 평균 점수가 보여요.</p></section>` : ''}
+      ${A.habits.length ? `<section class="panel"><h3>자주 들린 생각 습관</h3><div class="chips">${A.habits.map(([h,n]) => `<span class="tag">${esc(h)} <b>${n}번</b></span>`).join('')}</div></section>` : ''}
+      <p class="muted">통계는 함께 나타난 경향을 보여줄 뿐, 무엇이 원인인지 알려주지는 않아요. 마음이 오래 무겁다면 전문가와 함께 살펴보세요.</p>`;
+  }
+  $('#obsBody').innerHTML = tabs + (sample ? '' : phqPanelHTML()) + body;
+}
+$('#obsBody').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.mode){ obsUI.mode = b.dataset.mode; renderObs(); }
+  if (b.dataset.dim){ obsUI.dim = b.dataset.dim; renderObs(); }
+  if (b.dataset.phq) openPhq();
+});
+function windowDays(A){
+  const end = kdate(A.E[A.E.length-1].k) > new Date() ? kdate(A.E[A.E.length-1].k) : new Date();
+  const out = []; for (let i=27;i>=0;i--) out.push(dkey(new Date(end.getFullYear(), end.getMonth(), end.getDate()-i)));
+  return out;
+}
+function calendarHTML(A){
+  const ks = windowDays(A), map = Object.fromEntries(A.E.map(e => [e.k, e]));
+  const lead = kdate(ks[0]).getDay();
+  const cells = [];
+  for (let i=0;i<lead;i++) cells.push('<div class="cal pad"></div>');
+  for (const k of ks){
+    const e = map[k], d = kdate(k);
+    if (!e) { cells.push(`<div class="cal none" title="${d.getMonth()+1}/${d.getDate()} 기록 없음"><span class="cd">${d.getDate()}</span></div>`); continue; }
+    const tint = e.score >= 7 ? 'sun' : e.score >= 4 ? 'mid' : 'rain';
+    cells.push(`<div class="cal ${tint}" title="${d.getMonth()+1}/${d.getDate()} ${WEATHERS[e.w] ? WEATHERS[e.w].label : ''} ${e.score}점"><span class="cd">${d.getDate()}</span>${W_ICON[e.w] || ''}<span class="cs">${e.score}</span></div>`);
+  }
+  return `<div class="cal-wrap"><div class="cal-grid">${DAY.map(d => `<div class="cal-h">${d}</div>`).join('')}${cells.join('')}</div></div>
+    <p class="muted legend-line">최근 4주 · 칸 안 숫자는 그날의 마음 점수(0~10)예요.</p>`;
+}
+function lineHTML(A){
+  const ks = windowDays(A), map = Object.fromEntries(A.E.map(e => [e.k, e]));
+  const W = 640, H = 210, L = 30, R = 12, T = 12, B = 34;
+  const x = i => L + i*(W-L-R)/(ks.length-1), y = v => T + (10-v)*(H-T-B)/10;
+  const grid = [0,5,10].map(v => `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${L-8}" y="${y(v)+4}" class="ax" text-anchor="end">${v}</text>`).join('');
+  const pts = ks.map((k,i) => map[k] ? { i, v:map[k].score, k } : null).filter(Boolean);
+  const ma = ks.map((k,i) => { const w = ks.slice(Math.max(0,i-6), i+1).map(q => map[q]).filter(Boolean); return w.length >= 3 && map[k] ? { i, v:avgOf(w.map(e => e.score)) } : null; });
+  let path = '', pen = false; ma.forEach(p => { if (!p){ pen = false; return; } path += `${pen ? 'L' : 'M'}${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`; pen = true; });
+  const dl = [0, 13, 27].map(i => { const d = kdate(ks[i]); return `<text x="${x(i)}" y="${H-10}" class="ax" text-anchor="${i === 0 ? 'start' : i === 27 ? 'end' : 'middle'}">${d.getMonth()+1}/${d.getDate()}</text>`; }).join('');
+  const dots = pts.map(p => { const d = kdate(p.k); return `<circle cx="${x(p.i)}" cy="${y(p.v)}" r="4.5" class="dot"><title>${d.getMonth()+1}/${d.getDate()} (${DAY[d.getDay()]}) ${p.v}점</title></circle>`; }).join('');
+  return `<div class="legend"><span><i class="sw dotsw"></i>그날의 점수</span><span><i class="sw linesw"></i>최근 7일 평균</span></div>
+    <div class="svg-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 4주 마음 점수 흐름">${grid}${dl}<path d="${path}" class="ma"/>${dots}</svg></div>`;
+}
+function divergingHTML(A, dim){
+  const rows = A.dims[dim];
+  if (!rows.length) return '<p class="muted">아직 도담과 돌아본 순간이 없어요.</p>';
+  const max = Math.max(...rows.map(r => Math.max(r.low, r.high)), 1);
+  return `<div class="legend"><span><i class="sw rainsw"></i>무거웠던 순간</span><span><i class="sw sunsw"></i>괜찮았던 순간</span></div>
+    <div class="div-chart">${rows.map(r => `<div class="drow" title="${esc(r.c)}: 무거웠던 순간 ${r.low}번, 괜찮았던 순간 ${r.high}번">
+      <span class="dl">${esc(r.c)}</span>
+      <span class="tl"><span class="num">${r.low || ''}</span><span class="bar rain" style="width:${r.low/max*100}%"></span></span>
+      <span class="tr"><span class="bar sun" style="width:${r.high/max*100}%"></span><span class="num">${r.high || ''}</span></span>
+    </div>`).join('')}</div>`;
+}
+function weekdayHTML(A){
+  const b = A.byWd;
+  return `<div class="wd">${b.map((x,i) => `<div class="wdc" title="${DAY[i]}요일 평균 ${x.avg === null ? '기록 없음' : f1(x.avg)+'점'} (${x.n}일)"><span class="num">${x.avg === null ? '–' : f1(x.avg)}</span><span class="wdt"><span class="wdb" style="height:${x.avg === null ? 0 : x.avg*10}%"></span></span><span class="wdl">${DAY[i]}</span></div>`).join('')}</div>`;
+}
+function sleepHTML(A){
+  return `<div class="hb">${A.sleep.map(s => `<div class="hrow" title="${s.sl}: ${s.n}일"><span class="dl">${s.sl}</span><span class="ht"><span class="bar rain" style="width:${s.avg === null ? 0 : s.avg*10}%"></span></span><span class="num">${s.avg === null ? '–' : f1(s.avg)+'점'}</span></div>`).join('')}</div>
+    <p class="muted">그날 잠과 그날 마음 점수의 평균이에요.</p>`;
+}
+function recipeHTML(A){
+  const calm = A.calm && A.calm.length ? `<p class="sub">느림과 해본 마음 가라앉히기</p><ol class="recipe">${A.calm.map(r => `<li><span class="ra">${esc(r.a)}</span><span class="ht"><span class="bar sun" style="width:${r.better/r.tried*100}%"></span></span><span class="num">${r.tried}번 중 ${r.better}번 가벼워짐</span></li>`).join('')}</ol>` : '';
+  return recipeCore(A) + calm;
+}
+function recipeCore(A){
+  if (!A.recipe.length) return '<p class="muted">도담과 고른 작은 행동을 해보고 다음 날 결과를 알려주면, 너에게 잘 맞는 행동 순위가 생겨요.</p>';
+  return `<ol class="recipe">${A.recipe.map(r => `<li><span class="ra">${esc(r.a)}</span><span class="ht"><span class="bar sun" style="width:${r.better/r.tried*100}%"></span></span><span class="num">${r.tried}번 중 ${r.better}번 나아짐</span></li>`).join('')}</ol>`;
+}
+$('#openJournal').addEventListener('click', openJournal);
+$('#openDiary').addEventListener('click', openDiary);
+$('#toDiary').addEventListener('click', () => { closeModal($('#letter')); openDiary(); });
+$('#openObs').addEventListener('click', openObs);
+$('#openHelp').addEventListener('click', () => openModal($('#safety')));
+$('#restartBtn').addEventListener('click', () => {
+  closeModal($('#letter'));
+  J = freshJournal(); visitId = Date.now();
+  villagers.forEach(v => v.talked = false);
+  Object.assign(state, { weather:null, lit:0, bloom:0, bloomT:0, target:null, pending:null });
+  player.x = 600; player.y = 2320; player.dir = 'up'; state.path = []; updateHUD(); talk(villagers[0]);
+});
+
+/* ---------- 마음 정기검진 (PHQ-9, every 2 weeks) ---------- */
+// PHQ-9: Kroenke, Spitzer & Williams (2001). Korean wording from the official Korean translation; free to use.
+const PHQ_Q = [
+  '일 또는 여가 활동을 하는 데 흥미나 즐거움을 느끼지 못함',
+  '기분이 가라앉거나, 우울하거나, 희망이 없음',
+  '잠이 들거나 계속 잠을 자는 것이 어려움, 또는 잠을 너무 많이 잠',
+  '피곤하다고 느끼거나 기운이 거의 없음',
+  '입맛이 없거나 과식을 함',
+  '자신을 부정적으로 봄. 혹은 자신이 실패자라고 느끼거나 자신 또는 가족을 실망시킴',
+  '신문을 읽거나 텔레비전 보는 것과 같은 일에 집중하는 것이 어려움',
+  '다른 사람들이 주목할 정도로 너무 느리게 움직이거나 말을 함. 또는 반대로 평상시보다 많이 움직여서, 너무 안절부절못하거나 들떠 있음',
+  '자신이 죽는 것이 더 낫다고 생각하거나 어떤 식으로든 자신을 해칠 것이라고 생각함',
+];
+const PHQ_A = ['전혀 아니다','며칠 동안','일주일 이상','거의 매일'];
+const PHQ_EVERY = 14;
+const PHQ_BANDS = [
+  { max:4,  name:'우울 증상이 거의 없어요', text:'지금은 우울 증상이 거의 보이지 않아요. 지금처럼 마음 날씨를 살펴 주세요.' },
+  { max:9,  name:'가벼운 우울 증상', text:'가벼운 우울 증상이 있어요. 마을에서 작은 행동과 쉼을 챙기면서 다음 검진 때 변화를 같이 봐요.' },
+  { max:14, name:'중간 정도의 우울 증상', text:'중간 정도의 우울 증상이 있어요. 혼자 버티기보다 상담 선생님이나 전문가와 이야기해 보는 걸 권해요.' },
+  { max:19, name:'중간 이상의 우울 증상', text:'우울 증상이 꽤 무거운 편이에요. 상담센터나 정신건강의학과에서 전문가와 꼭 이야기해 보세요.' },
+  { max:27, name:'심한 우울 증상', text:'우울 증상이 많이 무거워요. 가능한 한 빨리 전문가의 도움을 받아 주세요. 혼자 견디지 않아도 돼요.' },
+];
+const phqBand = t => PHQ_BANDS.find(b => t <= b.max);
+let memPhq = [];
+function loadPhq(){ try { const v = JSON.parse(localStorage.getItem('maeum-village-phq') || 'null'); if (Array.isArray(v)) return v; } catch {} return memPhq; }
+function savePhq(entry){
+  const all = loadPhq().filter(e => e.k !== entry.k); all.push(entry); all.sort((a,b) => a.k < b.k ? -1 : 1);
+  memPhq = all; try { localStorage.setItem('maeum-village-phq', JSON.stringify(all)); } catch {}
+  cloudSave();
+}
+const phqLast = () => { const all = loadPhq(); return all[all.length-1] || null; };
+const phqDaysLeft = () => { const l = phqLast(); return l ? Math.max(0, PHQ_EVERY - dayDiff(l.k, dkey())) : 0; };
+const phqDue = () => phqDaysLeft() === 0;
+const fmtK = k => { const d = kdate(k); return `${d.getMonth()+1}월 ${d.getDate()}일`; };
+
+function phqPanelHTML(){
+  const all = loadPhq(), last = all[all.length-1], left = phqDaysLeft();
+  const head = last
+    ? (left === 0
+        ? `<div class="phq-due"><p><b>정기검진 날이 됐어요.</b> 지난 검진(${fmtK(last.k)}) 뒤로 2주가 지났어요. 2~3분이면 끝나요.</p><button type="button" class="btn primary small" data-phq="start">검진 시작</button></div>`
+        : `<div class="phq-due"><p>다음 검진까지 <b>${left}일</b> 남았어요. 마지막 검진: ${fmtK(last.k)} · ${last.t}점 (${phqBand(last.t).name})</p><button type="button" class="btn ghost small" data-phq="start">지금 다시 해보기</button></div>`)
+    : `<div class="phq-due"><p>2주에 한 번, 9개 질문으로 요즘 마음 상태를 점검해요. 매일 기록과 달리 <b>지난 2주 전체</b>를 돌아보는 검사예요.</p><button type="button" class="btn primary small" data-phq="start">첫 검진 시작</button></div>`;
+  const hist = all.length ? `<div class="hb">${all.slice(-8).map(e => `<div class="hrow" title="${fmtK(e.k)}: ${e.t}점"><span class="dl">${fmtK(e.k)}</span><span class="ht"><span class="bar rain" style="width:${e.t/27*100}%"></span></span><span class="num">${e.t}점</span></div>`).join('')}</div>
+    <p class="muted">0~27점 중 점수가 높을수록 우울 증상이 무거워요. 한 번의 점수보다 검진 사이의 변화를 보는 게 더 의미 있어요.</p>` : '';
+  return `<section class="panel"><h3>마음 정기검진 (2주마다)</h3>${head}${hist}</section>`;
+}
+
+const phqM = $('#phq');
+let phqAns = [];
+function renderPhqForm(){
+  phqAns = Array(9).fill(null);
+  $('#phqBody').innerHTML = `<p>지난 2주일 동안 다음의 문제들로 인해서 얼마나 자주 방해를 받았나요? 생각나는 대로 편하게 골라 주세요.</p>
+    <ol class="phq-list">${PHQ_Q.map((q,i) => `<li><p class="phq-q"><b>${i+1}.</b>${q}</p><div class="chips" role="radiogroup" aria-label="${i+1}번 문항">${PHQ_A.map((a,v) => `<button type="button" class="chip" role="radio" aria-checked="false" aria-pressed="false" data-i="${i}" data-v="${v}">${a}</button>`).join('')}</div></li>`).join('')}</ol>
+    <p class="muted">PHQ-9 (Kroenke, Spitzer, Williams, 2001) 한국어판이에요. 진단이 아니라 요즘 상태를 살펴보는 선별 검사예요.</p>`;
+  $('#phqFoot').innerHTML = `<span class="emo-count" id="phqCount">0 / 9</span><button type="button" class="btn" data-close>나중에 할게</button><button type="button" class="btn primary" id="phqSubmit" disabled>결과 보기</button>`;
+}
+function renderPhqResult(entry){
+  const all = loadPhq(), prev = all.length > 1 ? all[all.length-2] : null, band = phqBand(entry.t);
+  const diff = prev ? entry.t - prev.t : null;
+  const change = prev ? (diff === 0 ? `지난 검진(${fmtK(prev.k)})과 같은 점수예요.` : `지난 검진(${fmtK(prev.k)}, ${prev.t}점)보다 <b>${Math.abs(diff)}점 ${diff < 0 ? '낮아졌어요' : '높아졌어요'}</b>.`) : '첫 검진이에요. 2주 뒤에 다시 하면 변화를 볼 수 있어요.';
+  const risk = entry.a[8] > 0;
+  $('#phqBody').innerHTML = `
+    <div class="phq-total"><span class="big">${entry.t}점</span><span class="muted">/ 27점</span><span class="phq-band">${band.name}</span></div>
+    <p>${band.text}</p>
+    <p>${change}</p>
+    ${risk ? `<div class="support stack-s"><p><b>요즘 죽음이나 자해에 대한 생각이 들었다고 답해줬어요.</b> 솔직하게 말해줘서 정말 고마워요. 그 마음은 혼자 들고 있기엔 너무 무거워요. 지금 바로 이야기할 수 있는 곳이 있어요.</p><p>자살예방 상담전화 <b>109</b> · 정신건강 위기상담 <b>1577-0199</b> · 지금 위험하다면 <b>119</b></p></div>` : ''}
+    ${entry.t >= 10 && !risk ? `<div class="support"><p>가까운 정신건강복지센터(1577-0199), 학교 학생상담센터, 정신건강의학과에서 이 결과를 함께 보면 도움이 돼요.</p></div>` : ''}
+    <p class="muted">이 결과는 진단이 아니에요. 점수가 높게 나왔다면 "전문가와 이야기해 볼 때"라는 신호로 받아들여 주세요.</p>`;
+  $('#phqFoot').innerHTML = `${risk ? '<button type="button" class="btn" id="phqHelp">도움 받을 곳 보기</button>' : ''}<button type="button" class="btn primary" data-close>닫기</button>`;
+}
+async function openPhq(){
+  const fromObs = !$('#obs').hidden;
+  if (fromObs) closeModal($('#obs'));
+  renderPhqForm();
+  await openModal(phqM);
+  if (fromObs) openObs();
+}
+phqM.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.i !== undefined){
+    const i = +b.dataset.i, v = +b.dataset.v; phqAns[i] = v;
+    b.parentElement.querySelectorAll('.chip').forEach(c => { const on = +c.dataset.v === v; c.setAttribute('aria-pressed', on); c.setAttribute('aria-checked', on); });
+    const n = phqAns.filter(x => x !== null).length;
+    $('#phqCount').textContent = `${n} / 9`; $('#phqSubmit').disabled = n < 9;
+  }
+  if (b.id === 'phqSubmit' && phqAns.every(x => x !== null)){
+    const entry = { k:dkey(), a:phqAns.slice(), t:phqAns.reduce((s,x) => s+x, 0) };
+    savePhq(entry); renderPhqResult(entry); updateMenuBadge();
+    phqM.querySelector('.modal-card').scrollTop = 0;
+    if (entry.a[8] > 0) J.safety = true;
+  }
+  if (b.id === 'phqHelp') openModal($('#safety'));
+});
+
+/* ---------- background music: an original lullaby generated live with Web Audio ---------- */
+const bgMusic = (() => {
+  const btn = $('#musicBtn'), KEY = 'maeum-village-music';
+  const BRIGHT = [[48,[60,64,67,71]],[45,[57,60,64,67]],[41,[57,60,64,65]],[43,[55,59,62,64]]];
+  const SOFT = [[45,[57,60,64,67]],[41,[57,60,64,65]],[48,[55,60,64,67]],[40,[55,59,62,64]]];
+  const mtof = m => 440 * 2 ** ((m - 69) / 12);
+  let ac = null, bus = null, lp = null, master = null, timer = null, on = false, bar = 0, nextT = 0, mi = 2;
+  const pref = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  const setPref = v => { try { localStorage.setItem(KEY, v); } catch {} };
+  function init(){
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    try {
+      ac = new AC();
+      master = ac.createGain(); master.gain.value = 0;
+      bus = ac.createGain(); lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
+      const len = ac.sampleRate*3, ir = ac.createBuffer(2, len, ac.sampleRate);
+      for (let c=0;c<2;c++){ const d = ir.getChannelData(c); for (let i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1-i/len)**3; }
+      const rv = ac.createConvolver(); rv.buffer = ir; const wet = ac.createGain(); wet.gain.value = .5;
+      bus.connect(lp); lp.connect(master); lp.connect(rv); rv.connect(wet); wet.connect(master); master.connect(ac.destination);
+      return true;
+    } catch { ac = null; return false; }
+  }
+  function voice(f, t, dur, type, peak, atk){
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t+atk); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+    o.connect(g); g.connect(bus); o.start(t); o.stop(t+dur+.05);
+  }
+  // Bright major progression on clear days; slower, darker minor one when the mind-weather is heavy.
+  function playBar(t){
+    const soft = !!(state.weather && state.weather.heavy) || state.env.gloom > .1;
+    const [root, chord] = (soft ? SOFT : BRIGHT)[bar % 4], beat = soft ? 1.05 : .8, L = beat*4;
+    lp.frequency.setTargetAtTime(soft ? 1300 : 2600, t, 2);
+    voice(mtof(root), t, L*1.15, 'sine', .1, .4);
+    chord.forEach((m,i) => voice(mtof(m), t + i*.05, L*1.3, 'triangle', .02, 1.4));
+    const scale = soft ? [64,67,69,72,74,76] : [72,74,76,79,81,84];
+    (soft ? [0,1.5,3] : [0,1,2,2.5,3]).forEach(b => {
+      if (Math.random() > (soft ? .6 : .72)) return;
+      mi = Math.max(0, Math.min(scale.length-1, mi + Math.floor(Math.random()*5) - 2));
+      const f = mtof(scale[mi]), nt = t + b*beat;
+      voice(f, nt, 1.8, 'sine', .06, .01); voice(f*2, nt, .5, 'triangle', .012, .005);
+    });
+    bar++; return L;
+  }
+  function tick(){ if (!on) return; while (nextT < ac.currentTime + 1.2) nextT += playBar(nextT); timer = setTimeout(tick, 300); }
+  function sync(){ btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? '♪ 음악 끄기' : '♪ 음악 켜기'; }
+  async function start(){
+    if (on) return;
+    if (!ac && !init()){ btn.hidden = true; return; }
+    on = true; sync();
+    try { await ac.resume(); } catch {}
+    master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(.8, ac.currentTime, .8);
+    nextT = ac.currentTime + .1; clearTimeout(timer); tick();
+  }
+  function stop(){
+    if (!on) return; on = false; sync(); clearTimeout(timer);
+    master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(0, ac.currentTime, .3);
+    setTimeout(() => { if (!on && ac) ac.suspend().catch(()=>{}); }, 1500);
+  }
+  btn.addEventListener('click', () => { if (on){ stop(); setPref('off'); } else { start(); setPref('on'); } });
+  document.addEventListener('visibilitychange', () => { if (!ac || !on) return; if (document.hidden) ac.suspend().catch(()=>{}); else ac.resume().catch(()=>{}); });
+  sync();
+  return { autoStart(){ if (pref() !== 'off') start(); } };
+})();
+
+/* ---------- rest (pause) ---------- */
+const restM = $('#rest');
+let restTimer = null;
+function restBreathLoop(){
+  const lab = $('#restLabel');
+  const step = inhale => { lab.textContent = inhale ? '천천히 들이쉬고' : '길게 내쉬어'; restTimer = setTimeout(() => step(!inhale), inhale ? 4000 : 6000); };
+  clearTimeout(restTimer); step(true);
+}
+$('#restBtn').addEventListener('click', async () => {
+  input.left = input.right = input.up = input.down = false; state.path = [];
+  $('#restPause').hidden = false; $('#restBye').hidden = true;
+  restBreathLoop();
+  await openModal(restM);
+  clearTimeout(restTimer);
+});
+// End the current conversation (if any); answers already given stay saved.
+function stopTalk(){
+  if (!state.talking) return Promise.resolve();
+  ctl.stop = true; epoch++;
+  if (aiCtl) aiCtl.abort();
+  if (typing) typing.finish();
+  if (ctl.reject){ const r = ctl.reject; ctl.reject = null; r(STOP); }
+  return new Promise(res => { const t0 = Date.now(); const w = () => (!state.talking || Date.now() - t0 > 4000) ? res() : setTimeout(w, 50); w(); });
+}
+$('#restEnd').addEventListener('click', () => {
+  clearTimeout(restTimer);
+  $('#restPause').hidden = true; $('#restBye').hidden = false;
+  $('#restClose').focus({preventScroll:true});
+  stopTalk();
+});
+
+/* ---------- back to the start screen ---------- */
+$('#homeBtn').addEventListener('click', async () => {
+  let m; while ((m = openModalEl())) closeModal(m);
+  input.left = input.right = input.up = input.down = false; state.path = []; state.pending = null;
+  await stopTalk();
+  state.started = false; state.target = null;
+  player.x = 600; player.y = 2320; player.dir = 'up';
+  $('#homeBtn').hidden = true;
+  $('#start').hidden = false;
+  updateHUD(); updateTalkBtn();
+  $('#startBtn').focus({preventScroll:true});
+});
+$('#restJournal').addEventListener('click', () => { closeModal(restM); openJournal(); });
+
+/* ---------- account & cloud save (Supabase) ---------- */
+// Fill these in before deploying: Supabase → Project Settings → API. The anon key is meant to be public;
+// row-level security in the database lets each person read and write only their own row.
+// Left empty (as inside Claude), login stays hidden and records live in this browser only.
+const CLOUD = { url:'', key:'' };
+const OWNER = 'maeum-village-owner';
+let sb = null, user = null, pushTimer = null, cloudState = 'off', accMode = 'in';
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k,v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k,v); } catch {} };
+function allGifts(){ const g = loadGifts(); return g.length ? g : memGifts.slice(); }
+// Same day on two devices: the entry saved last wins, field by field on top of the other.
+function mergeDays(remote, local){
+  const out = { ...remote };
+  for (const k in local){ const r = remote[k] || {}, l = local[k]; out[k] = (l._t || 0) >= (r._t || 0) ? { ...r, ...l } : { ...l, ...r }; }
+  return out;
+}
+function mergeGifts(a, b){
+  const seen = new Set(), out = [];
+  for (const g of [...a, ...b]){ const id = `${g.d}|${g.type}|${g.qid}`; if (!seen.has(id)){ seen.add(id); out.push(g); } }
+  return out.sort((x,y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0).slice(-60);
+}
+function mergePhq(remote, local){ const m = new Map(); for (const e of [...remote, ...local]) m.set(e.k, e); return [...m.values()].sort((a,b) => a.k < b.k ? -1 : 1); }
+function writeLocal(days, gifts, phq){
+  memDays = days; memGifts = gifts; memPhq = phq;
+  lsSet('maeum-village-days', JSON.stringify(days)); lsSet('maeum-village-gifts', JSON.stringify(gifts)); lsSet('maeum-village-phq', JSON.stringify(phq));
+}
+function clearLocal(){
+  ['maeum-village-days','maeum-village-gifts','maeum-village-phq',OWNER].forEach(k => lsSet(k, null));
+  memDays = null; memGifts = []; memPhq = [];
+}
+async function cloudInit(){
+  if (!CLOUD.url || !CLOUD.key) return;
+  try { const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'); sb = createClient(CLOUD.url, CLOUD.key); }
+  catch { sb = null; return; }
+  document.querySelectorAll('[data-cloud]').forEach(el => { el.hidden = false; });
+  const { data } = await sb.auth.getSession();
+  await onUser(data && data.session ? data.session.user : null);
+  sb.auth.onAuthStateChange((_ev, s) => { const u = s ? s.user : null; if ((u ? u.id : null) !== (user ? user.id : null)) setTimeout(() => onUser(u), 0); });
+  addEventListener('online', () => { if (user) pushNow(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && pushTimer) pushNow(); });
+}
+async function onUser(u){
+  user = u; renderAccountEntry();
+  if (!u){ cloudState = 'off'; renderAccount(); return; }
+  cloudState = 'sync'; renderAccount();
+  const { data, error } = await sb.from('village_records').select('days,gifts,phq').eq('user_id', u.id).maybeSingle();
+  if (error){ cloudState = 'error'; renderAccount(); return; }
+  const r = data || {}, owner = lsGet(OWNER);
+  // Records made on this device without logging in move into the account; another account's records never do.
+  const mine = !owner || owner === u.id;
+  writeLocal(mergeDays(r.days || {}, mine ? getDays() : {}), mergeGifts(r.gifts || [], mine ? allGifts() : []), mergePhq(r.phq || [], mine ? loadPhq() : []));
+  lsSet(OWNER, u.id);
+  await pushNow();
+  updateHUD();
+}
+async function pushNow(){
+  if (!sb || !user) return;
+  clearTimeout(pushTimer); pushTimer = null;
+  cloudState = 'sync'; renderAccount();
+  const { error } = await sb.from('village_records').upsert({ user_id:user.id, days:getDays(), gifts:allGifts(), phq:loadPhq(), updated_at:new Date().toISOString() });
+  cloudState = error ? 'error' : 'ok'; renderAccount();
+}
+function cloudSave(){ if (!sb || !user) return; clearTimeout(pushTimer); pushTimer = setTimeout(pushNow, 1200); }
+
+const SYNC_TXT = { ok:'✓ 계정에 저장돼 있어요', sync:'저장하는 중…', error:'저장하지 못했어요. 인터넷 연결을 확인해 주세요. 기록은 이 기기에 남아 있고, 다음에 다시 저장해요.', off:'' };
+function renderAccountEntry(){
+  $('#accLabel').textContent = user ? '내 계정 · 기록 저장 중' : '로그인 · 기록 지키기';
+  $('#startLogin').hidden = !sb || !!user;
+  $('#openAccount').classList.toggle('due', !!sb && !user);
+}
+function renderAccount(){
+  const b = $('#accBody');
+  if (user){
+    if (b.dataset.view === 'in'){ $('#accSync').textContent = SYNC_TXT[cloudState]; return; }
+    b.dataset.view = 'in';
+    b.innerHTML = `<p><b>${esc(user.email || '')}</b> 계정으로 로그인돼 있어요. 마을에서 남기는 기록은 자동으로 계정에 저장돼요.</p>
+      <p class="muted" id="accSync" role="status">${SYNC_TXT[cloudState]}</p>
+      <div class="row"><button type="button" class="btn" id="accOut">로그아웃</button><button type="button" class="btn primary" id="accSyncNow">지금 저장하기</button></div>
+      <p class="muted">로그아웃하면 이 기기에서는 기록이 지워져요. 계정에는 그대로 남아 있어서 다시 로그인하면 돌아와요.</p>
+      <section class="danger stack-s">
+        <h3>기록 지우기</h3>
+        <p class="muted">"내 기록 모두 지우기"는 계정과 이 기기의 기록을 전부 지워요. "계정 삭제"는 기록과 함께 계정까지 없애요. 지운 기록은 되돌릴 수 없어요.</p>
+        <div class="row"><button type="button" class="btn ghost" id="accWipe">내 기록 모두 지우기</button><button type="button" class="btn ghost" id="accDel">계정 삭제</button></div>
+        <p class="acc-msg" id="accMsg2" role="alert"></p>
+      </section>`;
+    return;
+  }
+  const up = accMode === 'up';
+  if (b.dataset.view === 'out-' + accMode) return;
+  b.dataset.view = 'out-' + accMode;
+  b.innerHTML = `<p>로그인하면 마음 날씨, 일기, 정기검진, 받은 선물이 계정에 저장돼요. 폰을 바꾸거나 브라우저 데이터를 지워도 다시 로그인하면 돌아와요.</p>
+    <div class="mode" role="group" aria-label="로그인 또는 가입">
+      <button type="button" class="chip" data-acc-mode="in" aria-pressed="${!up}">로그인</button>
+      <button type="button" class="chip" data-acc-mode="up" aria-pressed="${up}">처음이에요 (가입)</button>
+    </div>
+    <form id="accForm" class="stack-s" novalidate>
+      <label class="acc-f">이메일<input type="email" id="accEmail" autocomplete="email" inputmode="email" required></label>
+      <label class="acc-f">비밀번호 <span class="muted">6자 이상</span><input type="password" id="accPw" autocomplete="${up ? 'new-password' : 'current-password'}" minlength="6" required></label>
+      ${up ? `<div class="consent">
+        <p><b>개인정보 수집·이용 동의</b></p>
+        <ul>
+          <li>모으는 것: 이메일, 마을에서 남긴 기록(마음 날씨·감정·일기·주민과 나눈 이야기·정기검진 점수)</li>
+          <li>쓰는 곳: 기기를 바꿔도 내 기록을 이어서 보는 데에만 써요</li>
+          <li>보관 기간: 내가 기록을 지우거나 계정을 삭제할 때까지</li>
+          <li>마음 건강 기록은 민감한 정보예요. 내 기록은 나만 볼 수 있게 잠겨 있어요</li>
+        </ul>
+        <p class="muted">동의하지 않아도 로그인 없이 이 기기에서 계속 쓸 수 있어요.</p>
+        <label><input type="checkbox" id="accConsent"> 읽었고 동의해요</label>
+      </div>` : ''}
+      <p class="acc-msg" id="accMsg" role="alert"></p>
+      <div class="row"><button class="btn primary" type="submit" id="accGo">${up ? '가입하기' : '로그인'}</button></div>
+    </form>
+    <p class="muted">로그인하지 않아도 지금처럼 이 기기에 저장하며 쓸 수 있어요. 이 기기에 쌓인 기록은 처음 로그인할 때 계정으로 옮겨져요.</p>`;
+}
+const koErr = m =>
+  /invalid login/i.test(m) ? '이메일이나 비밀번호가 맞지 않아요.' :
+  /already (been )?registered/i.test(m) ? '이미 가입된 이메일이에요. "로그인"으로 들어와 주세요.' :
+  /not confirmed/i.test(m) ? '가입 확인 메일의 링크를 먼저 눌러 주세요.' :
+  /rate limit|too many/i.test(m) ? '시도가 너무 많아요. 잠시 뒤에 다시 해 주세요.' :
+  /password/i.test(m) ? '비밀번호는 6자 이상으로 만들어 주세요.' :
+  /email/i.test(m) ? '이메일 주소를 다시 확인해 주세요.' : '잠시 후 다시 시도해 주세요.';
+$('#accBody').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || !sb) return;
+  if (b.dataset.accMode){ accMode = b.dataset.accMode; renderAccount(); $('#accEmail').focus({preventScroll:true}); return; }
+  if (b.id === 'accSyncNow') pushNow();
+  if (b.id === 'accOut'){ b.disabled = true; await pushNow(); await sb.auth.signOut(); clearLocal(); location.reload(); }
+  if (b.id === 'accWipe' || b.id === 'accDel'){
+    const msg = $('#accMsg2');
+    if (b.dataset.armed !== '1'){ b.dataset.armed = '1'; b.textContent = b.id === 'accWipe' ? '정말 지울게요' : '정말 삭제할게요'; msg.textContent = '한 번 더 누르면 지워지고, 되돌릴 수 없어요.'; return; }
+    b.disabled = true; clearTimeout(pushTimer); pushTimer = null;
+    const { error } = b.id === 'accWipe' ? await sb.from('village_records').delete().eq('user_id', user.id) : await sb.rpc('delete_my_account');
+    if (error){ b.disabled = false; msg.textContent = '지우지 못했어요. 잠시 후 다시 시도해 주세요.'; return; }
+    if (b.id === 'accDel') await sb.auth.signOut();
+    clearLocal(); location.reload();
+  }
+});
+$('#accBody').addEventListener('submit', async e => {
+  e.preventDefault(); if (!sb) return;
+  const email = $('#accEmail').value.trim(), pw = $('#accPw').value, msg = $('#accMsg'), go = $('#accGo'), up = accMode === 'up';
+  msg.className = 'acc-msg';
+  if (!/^\S+@\S+\.\S+$/.test(email)){ msg.textContent = '이메일 주소를 적어 주세요.'; return; }
+  if (pw.length < 6){ msg.textContent = '비밀번호는 6자 이상이어야 해요.'; return; }
+  if (up && !$('#accConsent').checked){ msg.textContent = '가입하려면 개인정보 수집·이용에 동의해 주세요.'; return; }
+  go.disabled = true; msg.textContent = up ? '가입하는 중…' : '로그인하는 중…';
+  const { data, error } = up
+    ? await sb.auth.signUp({ email, password:pw, options:{ data:{ consent_at:new Date().toISOString() } } })
+    : await sb.auth.signInWithPassword({ email, password:pw });
+  go.disabled = false;
+  if (error){ msg.textContent = koErr(error.message || ''); return; }
+  if (up && !(data && data.session)){ msg.className = 'acc-msg ok'; msg.textContent = '가입 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 "로그인"으로 들어와 주세요.'; return; }
+  msg.className = 'acc-msg ok'; msg.textContent = '로그인했어요! 기록을 불러오는 중…';
+});
+function openAccount(){ renderAccount(); openModal($('#account')); }
+$('#openAccount').addEventListener('click', openAccount);
+$('#startLogin').addEventListener('click', openAccount);
+
+/* ---------- top menu (phones) ---------- */
+const menu = $('#menu'), menuBtn = $('#menuBtn'), mobileQ = matchMedia('(max-width:520px)');
+const MENU_SEEN = 'maeum-village-menu-seen';
+function menuSeen(){ try { return localStorage.getItem(MENU_SEEN) === '1'; } catch { return false; } }
+function markMenuSeen(){ try { localStorage.setItem(MENU_SEEN, '1'); } catch {} $('#coach').hidden = true; }
+function setMenu(open){ menu.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', String(open)); if (open) markMenuSeen(); }
+function maybeCoach(){ if (mobileQ.matches && !menuSeen()) $('#coach').hidden = false; }
+// A red dot shows what is waiting: the 2-weekly check-up, or today's diary once every villager has been visited.
+function updateMenuBadge(){
+  const today = getDays()[dkey()] || {};
+  const obsDue = phqDue(), diaryDue = state.started && state.lit >= 5 && !today.diary;
+  $('#openObs').classList.toggle('due', obsDue);
+  $('#openDiary').classList.toggle('due', diaryDue);
+  $('#menuDot').hidden = !(obsDue || diaryDue);
+}
+menuBtn.addEventListener('click', e => { e.stopPropagation(); setMenu(!menu.classList.contains('open')); });
+menu.addEventListener('click', e => { if (e.target.closest('button')) setMenu(false); });
+document.addEventListener('click', e => { if (menu.classList.contains('open') && !menu.contains(e.target) && !menuBtn.contains(e.target)) setMenu(false); });
+$('#coachOk').addEventListener('click', markMenuSeen);
+
+/* ---------- input ---------- */
+$('#startBtn').addEventListener('click', () => { bgMusic.autoStart(); state.started = true; $('#start').hidden = true; $('#homeBtn').hidden = false; updateHUD(); player.dir = 'up'; talk(villagers[0]); });
+talkBtn.addEventListener('click', () => state.near && talk(state.near));
+function hold(btn,key){
+  const on = e => { e.preventDefault(); input[key] = true; };
+  const off = () => { input[key] = false; };
+  btn.addEventListener('pointerdown', on);
+  ['pointerup','pointerleave','pointercancel'].forEach(ev => btn.addEventListener(ev, off));
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+hold($('#leftBtn'),'left'); hold($('#rightBtn'),'right'); hold($('#upBtn'),'up'); hold($('#downBtn'),'down');
+cv.addEventListener('pointerdown', e => {
+  if (!state.started || state.talking) return;
+  const r = cv.getBoundingClientRect();
+  const wx = (e.clientX - r.left)/scale + camX, wy = (e.clientY - r.top)/scale + camY;
+  const hit = targets.find(v => Math.abs(v.x - wx) < 38 && wy > v.y-100 && wy < v.y+16);
+  if (hit){
+    if (Math.hypot(hit.x - player.x, hit.y - player.y) < 78){ setDir(hit.x - player.x, hit.y - player.y); talk(hit); return; }
+    state.path = route(hit.stand); state.pending = hit;
+  } else { state.path = route(snapWalk(wx,wy)); state.pending = null; }
+});
+const KEYMAP = { ArrowLeft:'left', a:'left', A:'left', ArrowRight:'right', d:'right', D:'right', ArrowUp:'up', w:'up', W:'up', ArrowDown:'down', s:'down', S:'down' };
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && menu.classList.contains('open')){ setMenu(false); menuBtn.focus({preventScroll:true}); return; }
+  const m = openModalEl();
+  if (m){ if (e.key === 'Escape') closeModal(m); return; }
+  const isBtn = e.target instanceof HTMLButtonElement;
+  if (state.talking){ if ((e.key === ' ' || e.key === 'Enter') && typing && !isBtn){ e.preventDefault(); typing.finish(); } return; }
+  if (!state.started) return;
+  if (KEYMAP[e.key]){ input[KEYMAP[e.key]] = true; e.preventDefault(); }
+  if ((e.key === ' ' || e.key === 'Enter') && !isBtn && state.near){ e.preventDefault(); talk(state.near); }
+});
+addEventListener('keyup', e => { if (KEYMAP[e.key]) input[KEYMAP[e.key]] = false; });
+addEventListener('blur', () => { input.left = input.right = input.up = input.down = false; });
+
+resize(); updateHUD(); cloudInit();
+requestAnimationFrame(frame);
+if (document.fonts && document.fonts.load) document.fonts.load('16px Jua').catch(()=>{});
+})();
+</script>
+
+</body></html>
